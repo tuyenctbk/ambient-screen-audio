@@ -18,7 +18,11 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.Gravity
+import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.app.NotificationCompat
+import com.aetherscreen.mobile.R
 import com.aetherscreen.core.model.AppSettings
 import com.aetherscreen.core.preferences.PreferencesManager
 import com.aetherscreen.core.util.MediaControlUtil
@@ -77,6 +81,10 @@ class OverlayService : Service() {
     private var waitForPlaybackJob: Job? = null
     private var isWaitingForPlayback = false
     private var remainingSeconds = 0
+    private var targetPackage: String? = null
+    
+    private var countdownView: View? = null
+    private var countdownJob: Job? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -103,11 +111,14 @@ class OverlayService : Service() {
             ACTION_START -> {
                 serviceScope.launch {
                     currentSettings = preferencesManager.settingsFlow.first()
+                    cancelCountdown()
                     startForeground(NOTIFICATION_ID, buildNotification())
                     engageOverlay()
                 }
             }
             ACTION_ARM -> {
+                cancelCountdown()
+                targetPackage = intent.getStringExtra("target_package")
                 serviceScope.launch {
                     currentSettings = preferencesManager.settingsFlow.first()
                     isWaitingForPlayback = true
@@ -116,6 +127,7 @@ class OverlayService : Service() {
                 }
             }
             ACTION_ENGAGE_NOW -> {
+                cancelCountdown()
                 engageOverlay()
             }
             ACTION_STOP -> {
@@ -136,14 +148,129 @@ class OverlayService : Service() {
     private fun awaitPlaybackThenEngage() {
         waitForPlaybackJob?.cancel()
         waitForPlaybackJob = serviceScope.launch {
+            val startTime = System.currentTimeMillis()
+            val timeoutMs = 60000L // 1 minute safety timeout
+
             while (isActive && !isOverlayShowing) {
-                if (MediaControlUtil.isMediaPlaying(this@OverlayService)) {
-                    engageOverlay()
+                val currentTime = System.currentTimeMillis()
+                
+                // Engage if music is detected OR if we've waited too long
+                if (MediaControlUtil.isMediaPlaying(this@OverlayService) || 
+                    (currentTime - startTime > timeoutMs)) {
+                    showCountdownAndEngage()
                     break
                 }
                 delay(PLAYBACK_POLL_INTERVAL_MS)
             }
         }
+    }
+
+    private fun showCountdownAndEngage() {
+        if (isOverlayShowing || countdownJob != null) return
+
+        val seconds = currentSettings.countdownSeconds
+        if (seconds <= 0) {
+            engageOverlay()
+            return
+        }
+
+        // Create the countdown UI
+        val density = resources.displayMetrics.density
+        val paddingLeftRight = (24 * density).toInt()
+        val paddingTopBottom = (16 * density).toInt()
+
+        val container = FrameLayout(this)
+        
+        val backgroundDrawable = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.argb(220, 20, 21, 28)) // Sleek dark grey background matching Aether screen
+            cornerRadius = 12 * density // 12dp rounded corners
+        }
+
+        val textView = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 20f
+            gravity = Gravity.CENTER
+            text = getString(R.string.countdown_text, seconds)
+        }
+        
+        val subTextView = TextView(this).apply {
+            setTextColor(Color.parseColor("#A78BFA")) // Beautiful lavender theme accent
+            textSize = 12f
+            gravity = Gravity.CENTER
+            text = getString(R.string.countdown_subtext)
+            setPadding(0, (4 * density).toInt(), 0, 0)
+        }
+
+        val textLayout = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = backgroundDrawable
+            setPadding(paddingLeftRight, paddingTopBottom, paddingLeftRight, paddingTopBottom)
+            addView(textView)
+            addView(subTextView)
+        }
+        
+        container.addView(textLayout, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        ))
+
+        val params = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) 
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY 
+            else WindowManager.LayoutParams.TYPE_PHONE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = 100 // Margin from top
+        }
+
+        // Touching the countdown cancels it and dims immediately
+        container.setOnClickListener {
+            cancelCountdown()
+            engageOverlay()
+        }
+
+        try {
+            windowManager.addView(container, params)
+            countdownView = container
+            
+            countdownJob = serviceScope.launch {
+                var remaining = seconds
+                while (remaining > 0) {
+                    textView.text = getString(R.string.countdown_text, remaining)
+                    delay(1000)
+                    remaining--
+                }
+                removeCountdownView()
+                engageOverlay()
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            engageOverlay()
+        }
+    }
+
+    private fun cancelCountdown() {
+        countdownJob?.cancel()
+        countdownJob = null
+        removeCountdownView()
+    }
+
+    private fun removeCountdownView() {
+        countdownView?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        countdownView = null
     }
 
     /** Shows the overlay and starts the timer/sensors. */
@@ -413,6 +540,7 @@ class OverlayService : Service() {
         super.onDestroy()
         isRunning = false
         removeOverlay()
+        cancelCountdown()
         sensorController?.stopListening()
         timerJob?.cancel()
         waitForPlaybackJob?.cancel()

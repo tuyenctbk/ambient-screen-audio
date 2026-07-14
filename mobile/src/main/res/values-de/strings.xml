@@ -48,4 +48,10 @@
     <string name="btn_back">ZURÜCK</string>
     <string name="btn_next">WEITER</string>
     <string name="btn_get_started">LOSLEGEN</string>
+    <string name="app_launch_failed">Diese App konnte nicht geöffnet werden.</string>
+    <string name="dim_armed_toast">Warten auf Musikwiedergabe zum Dimmen…</string>
+    <string name="countdown_title">Auto-Dimm Countdown</string>
+    <string name="countdown_desc">Sekunden bis zum Dimmen nach erkannter Wiedergabe.</string>
+    <string name="countdown_text">Dimmen in %1$d&#8230;</string>
+    <string name="countdown_subtext">(Tippen zum sofortigen Dimmen)</string>
 </resources>

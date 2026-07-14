@@ -59,4 +59,9 @@
     <string name="app_picker_desc">We\'ll open the app and dim the screen automatically once audio starts playing.</string>
     <string name="app_picker_empty">No apps found. Select target media apps below first.</string>
     <string name="app_launch_failed">Couldn\'t open that app.</string>
+    <string name="dim_armed_toast">Waiting for music playback to start dimming…</string>
+    <string name="countdown_title">Auto-Dim Countdown</string>
+    <string name="countdown_desc">Seconds to wait after playback detected before dimming starts.</string>
+    <string name="countdown_text">Dimming in %1$d&#8230;</string>
+    <string name="countdown_subtext">(Tap to dim now)</string>
 </resources>

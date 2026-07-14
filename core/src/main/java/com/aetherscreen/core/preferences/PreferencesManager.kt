@@ -23,6 +23,10 @@ class PreferencesManager(private val context: Context) {
         private val KEY_BEDSIDE_CLOCK_ENABLED = booleanPreferencesKey("bedside_clock_enabled")
         private val KEY_TARGET_APPS = stringSetPreferencesKey("target_apps")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        private val KEY_COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")
+        private val KEY_INSTALL_TIME = longPreferencesKey("install_time")
+        private val KEY_APP_OPEN_COUNT = intPreferencesKey("app_open_count")
+        private val KEY_LAST_AD_SHOW_TIME = longPreferencesKey("last_ad_show_time")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -37,7 +41,8 @@ class PreferencesManager(private val context: Context) {
                 doubleTapToWakeEnabled = preferences[KEY_DOUBLE_TAP_TO_WAKE_ENABLED] ?: true,
                 bedsideClockEnabled = preferences[KEY_BEDSIDE_CLOCK_ENABLED] ?: false,
                 targetApps = preferences[KEY_TARGET_APPS] ?: emptySet(),
-                onboardingCompleted = preferences[KEY_ONBOARDING_COMPLETED] ?: false
+                onboardingCompleted = preferences[KEY_ONBOARDING_COMPLETED] ?: false,
+                countdownSeconds = preferences[KEY_COUNTDOWN_SECONDS] ?: 15
             )
         }
 
@@ -108,4 +113,30 @@ class PreferencesManager(private val context: Context) {
             preferences[KEY_ONBOARDING_COMPLETED] = completed
         }
     }
+
+    suspend fun updateCountdownSeconds(seconds: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_COUNTDOWN_SECONDS] = seconds
+        }
+    }
+
+    suspend fun incrementAppOpenCount() {
+        context.dataStore.edit { preferences ->
+            val current = preferences[KEY_APP_OPEN_COUNT] ?: 0
+            preferences[KEY_APP_OPEN_COUNT] = current + 1
+            if (preferences[KEY_INSTALL_TIME] == null) {
+                preferences[KEY_INSTALL_TIME] = System.currentTimeMillis()
+            }
+        }
+    }
+
+    suspend fun updateLastAdShowTime() {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_LAST_AD_SHOW_TIME] = System.currentTimeMillis()
+        }
+    }
+
+    val installTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_INSTALL_TIME] ?: 0L }
+    val appOpenCountFlow: Flow<Int> = context.dataStore.data.map { it[KEY_APP_OPEN_COUNT] ?: 0 }
+    val lastAdShowTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_LAST_AD_SHOW_TIME] ?: 0L }
 }

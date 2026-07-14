@@ -21,7 +21,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -32,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -42,12 +46,15 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aetherscreen.core.model.AppSettings
 import com.aetherscreen.core.preferences.PreferencesManager
 import com.aetherscreen.mobile.R
 import androidx.compose.ui.res.stringResource
 import com.aetherscreen.mobile.service.OverlayService
+import com.aetherscreen.mobile.infra.RemoteConfigHelper
+import com.aetherscreen.mobile.infra.AdPolicyManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -56,10 +63,11 @@ import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.MobileAds
+import com.google.android.gms.ads.LoadAdError
+import com.google.android.gms.ads.interstitial.InterstitialAd
+import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.firebase.Firebase
-import com.google.firebase.remoteconfig.remoteConfig
-import com.google.firebase.remoteconfig.remoteConfigSettings
 import com.google.firebase.initialize
 
 // --- VIEWMODEL ---
@@ -95,6 +103,10 @@ class AetherViewModel(context: Context) : ViewModel() {
         scope.launch { preferencesManager.updateDoubleTapToWakeEnabled(enabled) }
     }
 
+    fun updateCountdownSeconds(scope: kotlinx.coroutines.CoroutineScope, seconds: Int) {
+        scope.launch { preferencesManager.updateCountdownSeconds(seconds) }
+    }
+
     fun toggleTargetApp(scope: kotlinx.coroutines.CoroutineScope, packageName: String, currentSet: Set<String>) {
         scope.launch {
             if (currentSet.contains(packageName)) {
@@ -112,6 +124,11 @@ class AetherViewModel(context: Context) : ViewModel() {
 
 // --- ACTIVITY ---
 class MainActivity : ComponentActivity() {
+
+    companion object {
+        private var hasIncrementedCount = false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -125,8 +142,17 @@ class MainActivity : ComponentActivity() {
         // Initialize Firebase safely
         try {
             Firebase.initialize(this)
+            RemoteConfigHelper.initialize(this)
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+
+        val preferencesManager = PreferencesManager(this)
+        if (!hasIncrementedCount) {
+            lifecycleScope.launch {
+                preferencesManager.incrementAppOpenCount()
+            }
+            hasIncrementedCount = true
         }
 
         setContent {
@@ -194,13 +220,65 @@ fun MainScreen() {
     var updateAvailableVersion by remember { mutableStateOf<String?>(null) }
     var showAppPicker by remember { mutableStateOf(false) }
 
+    val adPolicyManager = remember { AdPolicyManager(PreferencesManager(context)) }
+
+    // Interstitial Ad Management for natural transition point (ending a dim/blackout session)
+    var lastServiceState by remember { mutableStateOf(isServiceRunning) }
+    var mInterstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
+
+    fun loadInterstitial() {
+        val adRequest = AdRequest.Builder().build()
+        InterstitialAd.load(
+            context,
+            "ca-app-pub-3940256099942544/1033173712", // Google Test Interstitial ID
+            adRequest,
+            object : InterstitialAdLoadCallback() {
+                override fun onAdFailedToLoad(adError: LoadAdError) {
+                    mInterstitialAd = null
+                }
+                override fun onAdLoaded(interstitialAd: InterstitialAd) {
+                    mInterstitialAd = interstitialAd
+                }
+            }
+        )
+    }
+
+    LaunchedEffect(mInterstitialAd) {
+        if (mInterstitialAd == null) {
+            loadInterstitial()
+        }
+    }
+
+    var isActivityResumed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isServiceRunning) {
+        if (lastServiceState && !isServiceRunning) {
+            val activity = context as? android.app.Activity
+            if (activity != null && mInterstitialAd != null && isActivityResumed) {
+                if (adPolicyManager.canShowAd()) {
+                    mInterstitialAd?.show(activity)
+                    adPolicyManager.onAdShown()
+                    mInterstitialAd = null // Force reload
+                }
+            }
+        }
+        lastServiceState = isServiceRunning
+    }
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     // Check service state periodically or when returning
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                hasOverlayPermission = Settings.canDrawOverlays(context)
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    hasOverlayPermission = Settings.canDrawOverlays(context)
+                    isActivityResumed = true
+                }
+                Lifecycle.Event.ON_PAUSE -> {
+                    isActivityResumed = false
+                }
+                else -> {}
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -211,8 +289,14 @@ fun MainScreen() {
 
     // Load launchable user apps & check for updates
     LaunchedEffect(Unit) {
-        checkForUpdates(context) { version ->
-            updateAvailableVersion = version
+        launch {
+            RemoteConfigHelper.isReadyFlow.collect { ready ->
+                if (ready) {
+                    checkForUpdates(context) { version ->
+                        updateAvailableVersion = version
+                    }
+                }
+            }
         }
 
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -415,6 +499,10 @@ fun MainScreen() {
                     },
                     modifier = Modifier
                         .size(120.dp)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
                         .background(
                             Brush.linearGradient(
                                 colors = listOf(Color(0xFF1E1F29), Color(0xFF13141B))
@@ -532,6 +620,31 @@ fun MainScreen() {
                     }
                     Text(
                         text = stringResource(R.string.touch_block_desc),
+                        fontSize = 11.sp,
+                        color = Color.Gray
+                    )
+
+                    HorizontalDivider(color = Color(0x1AFFFFFF), modifier = Modifier.padding(vertical = 12.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(stringResource(R.string.countdown_title), color = Color.White)
+                        Text("${settings.countdownSeconds}s", fontWeight = FontWeight.Bold, color = Color(0xFF8B5CF6))
+                    }
+                    Slider(
+                        value = settings.countdownSeconds.toFloat(),
+                        onValueChange = { viewModel.updateCountdownSeconds(scope, it.toInt()) },
+                        valueRange = 0f..30f,
+                        steps = 29,
+                        colors = SliderDefaults.colors(
+                            thumbColor = Color(0xFF8B5CF6),
+                            activeTrackColor = Color(0xFF8B5CF6)
+                        )
+                    )
+                    Text(
+                        text = stringResource(R.string.countdown_desc),
                         fontSize = 11.sp,
                         color = Color.Gray
                     )
@@ -753,14 +866,26 @@ fun CardSection(
 
 @Composable
 fun AdMobBanner(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    
+    // Determine the width of the screen in DP to get the adaptive banner size
+    val density = context.resources.displayMetrics.density
+    val widthPixels = context.resources.displayMetrics.widthPixels
+    val widthInDp = (widthPixels / density).toInt()
+    
+    // Calculate adaptive banner ad size
+    val adSize = remember(widthInDp) {
+        AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthInDp)
+    }
+
     AndroidView(
         modifier = modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(adSize.height.dp)
             .background(Color(0xFF16171E)),
-        factory = { context ->
-            AdView(context).apply {
-                setAdSize(AdSize.BANNER)
+        factory = { ctx ->
+            AdView(ctx).apply {
+                setAdSize(adSize)
                 adUnitId = "ca-app-pub-3940256099942544/6300978111" // Test Banner ID
                 try {
                     loadAd(AdRequest.Builder().build())
@@ -854,12 +979,21 @@ private fun launchAppAndArm(context: Context, packageName: String) {
 
     // Arm the overlay first (allowed: the activity is still foreground), then open the
     // media app. The overlay engages automatically once playback is detected.
-    val armIntent = Intent(context, OverlayService::class.java).apply { action = OverlayService.ACTION_ARM }
+    val armIntent = Intent(context, OverlayService::class.java).apply { 
+        action = OverlayService.ACTION_ARM 
+        putExtra("target_package", packageName)
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         context.startForegroundService(armIntent)
     } else {
         context.startService(armIntent)
     }
+
+    android.widget.Toast.makeText(
+        context,
+        context.getString(R.string.dim_armed_toast),
+        android.widget.Toast.LENGTH_LONG
+    ).show()
 
     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(launchIntent)
@@ -900,30 +1034,39 @@ private fun openPlayStore(context: Context) {
 
 fun checkForUpdates(context: Context, onUpdateRequired: (String) -> Unit) {
     try {
-        val remoteConfig = Firebase.remoteConfig
-        val configSettings = remoteConfigSettings {
-            minimumFetchIntervalInSeconds = 3600
+        val latestVersion = RemoteConfigHelper.getLatestVersion()
+        val currentVersion = try {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+        } catch (e: Exception) {
+            "1.0.0"
         }
-        remoteConfig.setConfigSettingsAsync(configSettings)
-        remoteConfig.setDefaultsAsync(mapOf("latest_version" to "1.0.0"))
-        remoteConfig.fetchAndActivate().addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                val latestVersion = remoteConfig.getString("latest_version")
-                val currentVersion = try {
-                    context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-                } catch (e: Exception) {
-                    "1.0.0"
-                }
-                if (latestVersion > currentVersion) {
-                    onUpdateRequired(latestVersion)
-                }
-            }
+
+        if (isVersionNewer(latestVersion, currentVersion)) {
+            onUpdateRequired(latestVersion)
         }
     } catch (e: Exception) {
         e.printStackTrace()
     }
 }
 
+/**
+ * Simple helper to compare semantic versions (e.g., "1.2.10" vs "1.2.2")
+ */
+private fun isVersionNewer(latest: String, current: String): Boolean {
+    val latestParts = latest.split(".").mapNotNull { it.toIntOrNull() }
+    val currentParts = current.split(".").mapNotNull { it.toIntOrNull() }
+    
+    val maxLength = maxOf(latestParts.size, currentParts.size)
+    for (i in 0 until maxLength) {
+        val l = latestParts.getOrElse(i) { 0 }
+        val c = currentParts.getOrElse(i) { 0 }
+        if (l > c) return true
+        if (l < c) return false
+    }
+    return false
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun OnboardingScreen(
     settings: AppSettings,
@@ -932,8 +1075,8 @@ fun OnboardingScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var currentSlide by remember { mutableStateOf(0) }
     val totalSlides = 3
+    val pagerState = rememberPagerState(pageCount = { totalSlides })
 
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -980,17 +1123,23 @@ fun OnboardingScreen(
         }
 
         // Slide Content Area
-        Box(
+        HorizontalPager(
+            state = pagerState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(vertical = 24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            when (currentSlide) {
-                0 -> WelcomeSlide()
-                1 -> GesturesSlide(settings, viewModel, scope)
-                2 -> PermissionSlide(context, hasOverlayPermission)
+        ) { page ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                when (page) {
+                    0 -> WelcomeSlide()
+                    1 -> GesturesSlide(settings, viewModel, scope)
+                    2 -> PermissionSlide(context, hasOverlayPermission)
+                }
             }
         }
 
@@ -1006,7 +1155,7 @@ fun OnboardingScreen(
                 modifier = Modifier.padding(bottom = 24.dp)
             ) {
                 repeat(totalSlides) { index ->
-                    val isSelected = index == currentSlide
+                    val isSelected = index == pagerState.currentPage
                     Box(
                         modifier = Modifier
                             .padding(horizontal = 4.dp)
@@ -1024,8 +1173,12 @@ fun OnboardingScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Back Button
-                if (currentSlide > 0) {
-                    TextButton(onClick = { currentSlide-- }) {
+                if (pagerState.currentPage > 0) {
+                    TextButton(onClick = {
+                        scope.launch {
+                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                        }
+                    }) {
                         Text(stringResource(R.string.btn_back), color = Color.Gray, fontWeight = FontWeight.Bold)
                     }
                 } else {
@@ -1033,9 +1186,13 @@ fun OnboardingScreen(
                 }
 
                 // Next / Start Button
-                if (currentSlide < totalSlides - 1) {
+                if (pagerState.currentPage < totalSlides - 1) {
                     Button(
-                        onClick = { currentSlide++ },
+                        onClick = {
+                            scope.launch {
+                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                            }
+                        },
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF8B5CF6))
                     ) {
                         Text(stringResource(R.string.btn_next), color = Color.White, fontWeight = FontWeight.Bold)
@@ -1152,17 +1309,15 @@ fun GesturesSlide(
                 // Double tap
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, tint = Color(0xFF8B5CF6))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.onboarding_double_tap_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
-                            Text(stringResource(R.string.onboarding_double_tap_desc), color = Color.Gray, fontSize = 11.sp)
-                        }
+                    Icon(Icons.Default.Refresh, contentDescription = null, tint = Color(0xFF8B5CF6))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.onboarding_double_tap_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                        Text(stringResource(R.string.onboarding_double_tap_desc), color = Color.Gray, fontSize = 11.sp)
                     }
+                    Spacer(modifier = Modifier.width(16.dp))
                     Switch(
                         checked = settings.doubleTapToWakeEnabled,
                         onCheckedChange = { viewModel.updateDoubleTapToWake(scope, it) }
@@ -1174,17 +1329,15 @@ fun GesturesSlide(
                 // Shake to Wake
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Build, contentDescription = null, tint = Color(0xFF8B5CF6))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.onboarding_shake_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
-                            Text(stringResource(R.string.onboarding_shake_desc), color = Color.Gray, fontSize = 11.sp)
-                        }
+                    Icon(Icons.Default.Build, contentDescription = null, tint = Color(0xFF8B5CF6))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.onboarding_shake_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                        Text(stringResource(R.string.onboarding_shake_desc), color = Color.Gray, fontSize = 11.sp)
                     }
+                    Spacer(modifier = Modifier.width(16.dp))
                     Switch(
                         checked = settings.shakeToWakeEnabled,
                         onCheckedChange = { viewModel.updateShakeToWake(scope, it) }
@@ -1196,17 +1349,15 @@ fun GesturesSlide(
                 // Pocket Mode
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Settings, contentDescription = null, tint = Color(0xFF8B5CF6))
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(stringResource(R.string.onboarding_pocket_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
-                            Text(stringResource(R.string.onboarding_pocket_desc), color = Color.Gray, fontSize = 11.sp)
-                        }
+                    Icon(Icons.Default.Settings, contentDescription = null, tint = Color(0xFF8B5CF6))
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.onboarding_pocket_title), fontWeight = FontWeight.Bold, color = Color.White, fontSize = 14.sp)
+                        Text(stringResource(R.string.onboarding_pocket_desc), color = Color.Gray, fontSize = 11.sp)
                     }
+                    Spacer(modifier = Modifier.width(16.dp))
                     Switch(
                         checked = settings.pocketModeEnabled,
                         onCheckedChange = { viewModel.updatePocketMode(scope, it) }

@@ -59,4 +59,9 @@
     <string name="app_picker_desc">Nous ouvrirons l\'app et assombrirons l\'écran automatiquement dès que l\'audio démarre.</string>
     <string name="app_picker_empty">Aucune app trouvée. Sélectionnez d\'abord des apps multimédias cibles ci-dessous.</string>
     <string name="app_launch_failed">Impossible d\'ouvrir cette app.</string>
+    <string name="dim_armed_toast">Attente du début de la lecture pour assombrir…</string>
+    <string name="countdown_title">Compte à rebours avant assombrissement</string>
+    <string name="countdown_desc">Secondes à attendre après la détection de la lecture avant que l\'assombrissement ne commence.</string>
+    <string name="countdown_text">Assombrissement dans %1$d&#8230;</string>
+    <string name="countdown_subtext">(Appuyez pour assombrir maintenant)</string>
 </resources>

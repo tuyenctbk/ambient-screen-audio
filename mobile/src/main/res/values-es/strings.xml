@@ -58,5 +58,10 @@
     <string name="app_picker_title">Elija una app para atenuar</string>
     <string name="app_picker_desc">Abriremos la app y atenuaremos la pantalla automáticamente cuando empiece a sonar el audio.</string>
     <string name="app_picker_empty">No se encontraron apps. Primero seleccione apps multimedia de destino abajo.</string>
-    <string name="app_launch_failed">No se pudo abrir esa app.</string>
+    <string name="app_launch_failed">No se pudo abrir esa aplicación.</string>
+    <string name="dim_armed_toast">Esperando a que la música comience para atenuar…</string>
+    <string name="countdown_title">Cuenta atrás para atenuar</string>
+    <string name="countdown_desc">Segundos a esperar después de detectar la reproducción antes de que comience la atenuación.</string>
+    <string name="countdown_text">Atenuando en %1$d&#8230;</string>
+    <string name="countdown_subtext">(Toca para atenuar ahora)</string>
 </resources>

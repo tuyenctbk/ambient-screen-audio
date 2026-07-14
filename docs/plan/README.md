@@ -4,9 +4,10 @@ This directory tracks the roadmap and specific sprint tasks for AetherScreen.
 
 ## Active Sprint: Localization & Quality
 
-- [ ] Support 15+ languages.
+- [x] Support 15+ languages.
 - [x] Remove Android Auto/Automotive OS metadata.
-- [x] Standardize versioning (1.0.1 / 207).
+- [x] Standardize versioning (1.2.0 / 1041-1043).
+- [x] Fix "Dim over media app" auto-engage logic (added safety timeout & feedback).
 
 ## Backlog
 
