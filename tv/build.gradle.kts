@@ -13,8 +13,8 @@ android {
         applicationId = "com.aetherscreen"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1062
-        versionName = "1.2.2"
+        versionCode = 1072
+        versionName = "1.2.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
