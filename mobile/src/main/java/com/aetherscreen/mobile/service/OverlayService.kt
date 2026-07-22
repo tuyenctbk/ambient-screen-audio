@@ -706,6 +706,8 @@ class OverlayService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
     }
 
     override fun onDestroy() {
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         super.onDestroy()
         isRunning = false
         removeOverlay()
