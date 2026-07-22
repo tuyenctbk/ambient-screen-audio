@@ -46,6 +46,10 @@ class PreferencesManager(private val context: Context) {
         private val KEY_LAST_RATING_PROMPT_TIME = longPreferencesKey("last_rating_prompt_time")
         private val KEY_LAST_UPDATE_DISMISSED_VERSION = stringPreferencesKey("last_update_dismissed_version")
         private val KEY_AI_NARRATIVES_ENABLED = booleanPreferencesKey("ai_narratives_enabled")
+        
+        // Smart Engagement Trackers
+        private val KEY_SETTINGS_CHANGED_COUNT = intPreferencesKey("settings_changed_count")
+        private val KEY_AI_NARRATIVE_COUNT = intPreferencesKey("ai_narrative_count")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -239,4 +243,22 @@ class PreferencesManager(private val context: Context) {
     val cumulativeMinutesFlow: Flow<Int> = context.dataStore.data.map { it[KEY_CUMULATIVE_MINUTES] ?: 0 }
     val lastRatingPromptTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_LAST_RATING_PROMPT_TIME] ?: 0L }
     val lastUpdateDismissedVersionFlow: Flow<String> = context.dataStore.data.map { it[KEY_LAST_UPDATE_DISMISSED_VERSION] ?: "" }
+
+    // --- Smart Engagement ---
+    suspend fun incrementSettingsChangedCount() {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_SETTINGS_CHANGED_COUNT] ?: 0
+            prefs[KEY_SETTINGS_CHANGED_COUNT] = current + 1
+        }
+    }
+
+    suspend fun incrementAiNarrativeCount() {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_AI_NARRATIVE_COUNT] ?: 0
+            prefs[KEY_AI_NARRATIVE_COUNT] = current + 1
+        }
+    }
+
+    val settingsChangedCountFlow: Flow<Int> = context.dataStore.data.map { it[KEY_SETTINGS_CHANGED_COUNT] ?: 0 }
+    val aiNarrativeCountFlow: Flow<Int> = context.dataStore.data.map { it[KEY_AI_NARRATIVE_COUNT] ?: 0 }
 }

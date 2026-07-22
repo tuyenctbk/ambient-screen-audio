@@ -58,6 +58,8 @@ import com.aetherscreen.mobile.infra.RemoteConfigHelper
 import com.aetherscreen.mobile.infra.AdPolicyManager
 import com.aetherscreen.mobile.infra.UpdatePriority
 import com.aetherscreen.mobile.infra.AnalyticsBufferManager
+import com.aetherscreen.mobile.ui.components.AetherMascot
+import com.aetherscreen.core.model.MascotState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -79,35 +81,59 @@ class AetherViewModel(context: Context) : ViewModel() {
     val settingsFlow = preferencesManager.settingsFlow
 
     fun updateDimLevel(scope: kotlinx.coroutines.CoroutineScope, level: Float) {
-        scope.launch { preferencesManager.updateDimLevel(level) }
+        scope.launch { 
+            preferencesManager.updateDimLevel(level)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateIsBlackoutMode(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updateIsBlackoutMode(enabled) }
+        scope.launch { 
+            preferencesManager.updateIsBlackoutMode(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateLockTouch(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updateLockTouch(enabled) }
+        scope.launch { 
+            preferencesManager.updateLockTouch(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateSleepTimer(scope: kotlinx.coroutines.CoroutineScope, minutes: Int) {
-        scope.launch { preferencesManager.updateSleepTimerMinutes(minutes) }
+        scope.launch { 
+            preferencesManager.updateSleepTimerMinutes(minutes)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updatePocketMode(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updatePocketModeEnabled(enabled) }
+        scope.launch { 
+            preferencesManager.updatePocketModeEnabled(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateShakeToWake(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updateShakeToWakeEnabled(enabled) }
+        scope.launch { 
+            preferencesManager.updateShakeToWakeEnabled(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateDoubleTapToWake(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updateDoubleTapToWakeEnabled(enabled) }
+        scope.launch { 
+            preferencesManager.updateDoubleTapToWakeEnabled(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun updateCountdownSeconds(scope: kotlinx.coroutines.CoroutineScope, seconds: Int) {
-        scope.launch { preferencesManager.updateCountdownSeconds(seconds) }
+        scope.launch { 
+            preferencesManager.updateCountdownSeconds(seconds)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 
     fun toggleTargetApp(scope: kotlinx.coroutines.CoroutineScope, packageName: String, currentSet: Set<String>) {
@@ -117,6 +143,7 @@ class AetherViewModel(context: Context) : ViewModel() {
             } else {
                 preferencesManager.addTargetApp(packageName)
             }
+            preferencesManager.incrementSettingsChangedCount()
         }
     }
 
@@ -125,7 +152,10 @@ class AetherViewModel(context: Context) : ViewModel() {
     }
 
     fun updateAiNarrativesEnabled(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
-        scope.launch { preferencesManager.updateAiNarrativesEnabled(enabled) }
+        scope.launch { 
+            preferencesManager.updateAiNarrativesEnabled(enabled)
+            preferencesManager.incrementSettingsChangedCount()
+        }
     }
 }
 
@@ -256,6 +286,13 @@ fun MainScreen(analyticsBufferManager: AnalyticsBufferManager) {
     var updateAvailableVersion by remember { mutableStateOf<String?>(null) }
     var updatePriority by remember { mutableStateOf(UpdatePriority.NONE) }
     var showAppPicker by remember { mutableStateOf(false) }
+    
+    // Interactive Mascot State
+    var mascotState by remember { mutableStateOf(MascotState.IDLE) }
+    
+    LaunchedEffect(isServiceRunning) {
+        mascotState = if (isServiceRunning) MascotState.HAPPY else MascotState.SLEEPY
+    }
 
     val adPolicyManager = remember { AdPolicyManager(PreferencesManager(context)) }
 
@@ -556,6 +593,15 @@ fun MainScreen(analyticsBufferManager: AnalyticsBufferManager) {
                         CircleShape
                     )
             ) {
+                // Rank 2: Aether Mascot inside the power button
+                AetherMascot(
+                    size = 140.dp,
+                    state = mascotState,
+                    modifier = Modifier.graphicsLayer {
+                        alpha = 0.6f
+                    }
+                )
+
                 IconButton(
                     onClick = {
                         hasOverlayPermission = Settings.canDrawOverlays(context)
@@ -1311,26 +1357,11 @@ fun WelcomeSlide() {
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
     ) {
-        // Glowing Icon Box
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(120.dp)
-                .shadow(16.dp, CircleShape, ambientColor = Color(0xFF8B5CF6), spotColor = Color(0xFF8B5CF6))
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(Color(0xFF8B5CF6).copy(alpha = 0.2f), Color.Transparent)
-                    ),
-                    CircleShape
-                )
-        ) {
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = null,
-                tint = Color(0xFF8B5CF6),
-                modifier = Modifier.size(64.dp)
-            )
-        }
+        // Rank 2: Aether Mascot Greeting
+        AetherMascot(
+            size = 120.dp,
+            state = MascotState.HAPPY
+        )
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -1366,6 +1397,14 @@ fun GesturesSlide(
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
     ) {
+        // Rank 2: Aether Mascot - Interactive state
+        AetherMascot(
+            size = 80.dp,
+            state = if (settings.doubleTapToWakeEnabled || settings.shakeToWakeEnabled) MascotState.HAPPY else MascotState.IDLE
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = stringResource(R.string.onboarding_gestures_title),
             fontSize = 22.sp,
@@ -1464,6 +1503,14 @@ fun PermissionSlide(
         verticalArrangement = Arrangement.Center,
         modifier = Modifier.fillMaxWidth()
     ) {
+        // Rank 2: Aether Mascot - Alert state if permission missing
+        AetherMascot(
+            size = 80.dp,
+            state = if (hasOverlayPermission) MascotState.HAPPY else MascotState.ALERT
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Text(
             text = stringResource(R.string.onboarding_permission_title),
             fontSize = 22.sp,
@@ -1524,38 +1571,43 @@ fun PermissionSlide(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        // Xiaomi / Custom ROM Guide Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0x1F8B5CF6)),
-            border = BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.3f)),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Row(
-                modifier = Modifier.padding(12.dp),
-                verticalAlignment = Alignment.Top
+        val manufacturer = Build.MANUFACTURER
+        val isMIUI = manufacturer.lowercase().contains("xiaomi") || manufacturer.lowercase().contains("redmi")
+
+        if (isMIUI) {
+            // Xiaomi / Custom ROM Guide Card
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0x1F8B5CF6)),
+                border = BorderStroke(1.dp, Color(0xFF8B5CF6).copy(alpha = 0.3f)),
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.Info,
-                    contentDescription = null,
-                    tint = Color(0xFF8B5CF6),
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Column {
-                    Text(
-                        text = stringResource(R.string.onboarding_xiaomi_title),
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        fontSize = 12.sp
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = Color(0xFF8B5CF6),
+                        modifier = Modifier.size(20.dp)
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.onboarding_xiaomi_desc),
-                        color = Color.LightGray,
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
-                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = stringResource(R.string.onboarding_device_specific_title, manufacturer),
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            fontSize = 12.sp
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = stringResource(R.string.onboarding_device_specific_desc),
+                            color = Color.LightGray,
+                            fontSize = 11.sp,
+                            lineHeight = 15.sp
+                        )
+                    }
                 }
             }
         }

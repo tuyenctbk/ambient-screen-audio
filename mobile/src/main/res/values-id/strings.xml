@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen memerlukan izin hamparan tampilan untuk menampilkan lapisan hitam di atas aplikasi aktif lainnya.</string>
     <string name="onboarding_permission_granted">Izin Diberikan!</string>
     <string name="onboarding_grant_permission">Berikan Izin Hamparan</string>
-    <string name="onboarding_xiaomi_title">Pengguna Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Buka Info Aplikasi -&gt; Izin Lainnya -&gt; aktifkan \'Tampilkan jendela pop-up saat berjalan di latar belakang\' jika hamparan tidak muncul.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Buka Info Aplikasi -&gt; Izin Lainnya -&gt; aktifkan \'Tampilkan jendela pop-up saat berjalan di latar belakang\' jika hamparan tidak muncul.</string>
     <string name="btn_back">KEMBALI</string>
     <string name="btn_next">LANJUT</string>
     <string name="btn_get_started">MULAI</string>

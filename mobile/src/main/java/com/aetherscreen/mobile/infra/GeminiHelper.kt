@@ -2,6 +2,7 @@ package com.aetherscreen.mobile.infra
 
 import android.util.Log
 import com.aetherscreen.core.model.AiSleepNarrative
+import com.aetherscreen.core.model.MascotState
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
 import kotlinx.coroutines.Dispatchers
@@ -20,10 +21,12 @@ object GeminiHelper {
     suspend fun generateSleepNarrative(mediaTitle: String): AiSleepNarrative = withContext(Dispatchers.IO) {
         try {
             val prompt = """
+                You are Aether, a gentle cosmic spirit who guards mobile screens.
                 The user is about to sleep while listening to '$mediaTitle'. 
                 Generate a calming, soothing 2-sentence sleep narrative (micro-story) in the second person.
                 Also suggest a blackout intensity level from 0.0 to 1.0 (where 1.0 is pure black).
-                Return the response in JSON format: {"narrative": "...", "intensity": 0.9}
+                Select one mascot state for yourself: SLEEPY, HAPPY, or PULSING.
+                Return the response in JSON format: {"narrative": "...", "intensity": 0.9, "state": "SLEEPY"}
             """.trimIndent()
 
             val response = generativeModel.generateContent(prompt)
@@ -39,11 +42,14 @@ object GeminiHelper {
             val json = org.json.JSONObject(cleanJson)
             val narrative = json.optString("narrative", "The day is fading into a quiet night. Let your mind rest.")
             val intensity = json.optDouble("intensity", 0.9).toFloat()
+            val stateStr = json.optString("state", "SLEEPY")
+            val mascotState = try { MascotState.valueOf(stateStr) } catch(e: Exception) { MascotState.SLEEPY }
 
             AiSleepNarrative(
                 narrative = narrative,
                 suggestedDimLevel = intensity,
-                isSuccess = true
+                isSuccess = true,
+                mascotState = mascotState
             )
         } catch (e: Exception) {
             Log.e(TAG, "Gemini generation failed: ${e.message}")

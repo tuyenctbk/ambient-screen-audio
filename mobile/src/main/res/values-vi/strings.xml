@@ -45,8 +45,8 @@
     <string name="onboarding_permission_desc">AetherScreen cần quyền hiển thị trên các ứng dụng khác để hiển thị lớp phủ đen tối ưu.</string>
     <string name="onboarding_permission_granted">Đã cấp quyền thành công!</string>
     <string name="onboarding_grant_permission">Cấp quyền hiển thị</string>
-    <string name="onboarding_xiaomi_title">Lưu ý cho thiết bị Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Vào Thông tin ứng dụng -> Quyền khác -> bật \'Hiển thị cửa sổ popup khi chạy dưới nền\' nếu lớp phủ đen không hoạt động.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Vào Thông tin ứng dụng -> Quyền khác -> bật \'Hiển thị cửa sổ popup khi chạy dưới nền\' nếu lớp phủ đen không hoạt động.</string>
     <string name="btn_back">QUAY LẠI</string>
     <string name="btn_next">TIẾP THEO</string>
     <string name="btn_get_started">BẮT ĐẦU</string>

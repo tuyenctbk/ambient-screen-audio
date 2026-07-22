@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen требуется разрешение на наложение поверх других окон для отображения черного слоя.</string>
     <string name="onboarding_permission_granted">Разрешение предоставлено!</string>
     <string name="onboarding_grant_permission">Предоставить разрешение на наложение</string>
-    <string name="onboarding_xiaomi_title">Пользователям Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Перейдите в О приложении -> Другие разрешения -> включите "Отображать всплывающие окна при работе в фоновом режиме", если оверлей не отображается.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Перейдите в О приложении -> Другие разрешения -> включите "Отображать всплывающие окна при работе в фоновом режиме", если оверлей не отображается.</string>
     <string name="btn_back">НАЗАД</string>
     <string name="btn_next">ДАЛЕЕ</string>
     <string name="btn_get_started">НАЧАТЬ</string>

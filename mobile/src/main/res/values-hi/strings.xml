@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">अन्य सक्रिय एप्लिकेशनों पर काली परत दिखाने के लिए एथरस्क्रीन को डिस्प्ले ओवरले अनुमति की आवश्यकता होती है।</string>
     <string name="onboarding_permission_granted">अनुमति मिल गई!</string>
     <string name="onboarding_grant_permission">ओवरले अनुमति दें</string>
-    <string name="onboarding_xiaomi_title">Xiaomi / Redmi / MIUI उपयोगकर्ता:</string>
-    <string name="onboarding_xiaomi_desc">यदि ओवरले दिखाई नहीं देता है तो ऐप जानकारी -&gt; अन्य अनुमतियाँ -&gt; \'बैकग्राउंड में चलते समय पॉप-अप विंडो प्रदर्शित करें\' सक्षम करें।</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">यदि ओवरले दिखाई नहीं देता है तो ऐप जानकारी -&gt; अन्य अनुमतियाँ -&gt; \'बैकग्राउंड में चलते समय पॉप-अप विंडो प्रदर्शित करें\' सक्षम करें।</string>
     <string name="btn_back">पीछे</string>
     <string name="btn_next">आगे</string>
     <string name="btn_get_started">शुरू करें</string>

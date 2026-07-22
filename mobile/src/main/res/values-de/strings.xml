@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen benötigt Berechtigungen für Display-Overlays, um die schwarze Ebene über anderen aktiven Anwendungen anzuzeigen.</string>
     <string name="onboarding_permission_granted">Berechtigung erteilt!</string>
     <string name="onboarding_grant_permission">Overlay-Berechtigung erteilen</string>
-    <string name="onboarding_xiaomi_title">Xiaomi / Redmi / MIUI Nutzer:</string>
-    <string name="onboarding_xiaomi_desc">Gehen Sie zu App-Info -&gt; Andere Berechtigungen -&gt; aktivieren Sie \'Pop-up-Fenster anzeigen, während im Hintergrund ausgeführt\', falls Overlays nicht angezeigt werden.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Gehen Sie zu App-Info -&gt; Andere Berechtigungen -&gt; aktivieren Sie \'Pop-up-Fenster anzeigen, während im Hintergrund ausgeführt\', falls Overlays nicht angezeigt werden.</string>
     <string name="btn_back">ZURÜCK</string>
     <string name="btn_next">WEITER</string>
     <string name="btn_get_started">LOSLEGEN</string>

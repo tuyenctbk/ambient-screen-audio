@@ -30,6 +30,25 @@ import com.aetherscreen.mobile.sensor.SensorController
 import com.aetherscreen.mobile.infra.GeminiHelper
 import com.aetherscreen.mobile.infra.TtsManager
 import com.aetherscreen.mobile.ui.MainActivity
+import com.aetherscreen.mobile.ui.components.AetherMascot
+import com.aetherscreen.core.model.MascotState
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.*
+import androidx.compose.animation.core.tween
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.savedstate.SavedStateRegistry
+import androidx.savedstate.SavedStateRegistryController
+import androidx.savedstate.SavedStateRegistryOwner
+import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.CompositionContext
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -44,7 +63,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import com.google.android.gms.wearable.Wearable
 
-class OverlayService : Service() {
+class OverlayService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
 
     companion object {
         const val CHANNEL_ID = "aetherscreen_channel"
@@ -76,6 +95,7 @@ class OverlayService : Service() {
     private lateinit var windowManager: WindowManager
     private lateinit var preferencesManager: PreferencesManager
     private var overlayView: View? = null
+    private var mascotOverlayView: View? = null
     private var sensorController: SensorController? = null
     private var isOverlayShowing = false
 
@@ -92,9 +112,23 @@ class OverlayService : Service() {
     private var usageTrackingJob: Job? = null
     private var ttsManager: TtsManager? = null
 
+    // Boilerplate for Compose in Service
+    private val mViewModelStore = ViewModelStore()
+    private val lifecycleRegistry = androidx.lifecycle.LifecycleRegistry(this)
+    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+
+    override val viewModelStore: ViewModelStore = mViewModelStore
+    override val lifecycle: androidx.lifecycle.Lifecycle = lifecycleRegistry
+    override val savedStateRegistry: SavedStateRegistry = savedStateRegistryController.savedStateRegistry
+
     override fun onCreate() {
         super.onCreate()
         isRunning = true
+        
+        savedStateRegistryController.performRestore(null)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         preferencesManager = PreferencesManager(this)
         ttsManager = TtsManager(this)
@@ -300,7 +334,9 @@ class OverlayService : Service() {
             serviceScope.launch {
                 val narrative = GeminiHelper.generateSleepNarrative(targetPackage ?: "Ambient Music")
                 if (isActive) {
+                    showMascotBriefly(narrative.mascotState)
                     ttsManager?.speak(narrative.narrative)
+                    preferencesManager.incrementAiNarrativeCount()
                     // Optionally adjust dim level based on AI suggestion
                     if (narrative.isSuccess) {
                         currentSettings = currentSettings.copy(dimLevel = narrative.suggestedDimLevel)
@@ -308,6 +344,8 @@ class OverlayService : Service() {
                     }
                 }
             }
+        } else {
+            showMascotBriefly(MascotState.IDLE)
         }
 
         if (currentSettings.sleepTimerMinutes > 0) {
@@ -435,6 +473,79 @@ class OverlayService : Service() {
                 preferencesManager.addUsageMinutes(1)
             }
         }
+    }
+
+    private fun showMascotBriefly(state: MascotState) {
+        serviceScope.launch {
+            if (mascotOverlayView != null) removeMascotOverlay()
+
+            val composeView = ComposeView(this@OverlayService).apply {
+                setViewTreeLifecycleOwner(this@OverlayService)
+                setViewTreeViewModelStoreOwner(this@OverlayService)
+                setViewTreeSavedStateRegistryOwner(this@OverlayService)
+                setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+                setContent {
+                    var visible by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) { 
+                        visible = true 
+                        delay(5000)
+                        visible = false
+                    }
+                    
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = visible,
+                        enter = androidx.compose.animation.fadeIn(tween(1500)),
+                        exit = androidx.compose.animation.fadeOut(tween(1500))
+                    ) {
+                        AetherMascot(
+                            size = 180.dp,
+                            state = state,
+                            modifier = androidx.compose.ui.Modifier.graphicsLayer {
+                                alpha = 0.9f
+                            }
+                        )
+                    }
+                }
+            }
+            
+            val density = resources.displayMetrics.density
+            val sizePx = (200 * density).toInt()
+
+            val params = WindowManager.LayoutParams(
+                sizePx,
+                sizePx,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                    WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                else WindowManager.LayoutParams.TYPE_PHONE,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.TRANSLUCENT
+            ).apply {
+                gravity = Gravity.CENTER
+            }
+
+            try {
+                windowManager.addView(composeView, params)
+                mascotOverlayView = composeView
+                
+                delay(6500) // Slightly longer than the 5s+1s animation
+                removeMascotOverlay()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun removeMascotOverlay() {
+        mascotOverlayView?.let {
+            try {
+                windowManager.removeView(it)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        mascotOverlayView = null
     }
 
     private fun stopUsageTracking() {

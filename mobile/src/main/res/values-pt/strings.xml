@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">O AetherScreen precisa de permissões de sobreposição de tela para mostrar a camada preta sobre outros aplicativos ativos.</string>
     <string name="onboarding_permission_granted">Permissão Concedida!</string>
     <string name="onboarding_grant_permission">Conceder Permissão de Sobreposição</string>
-    <string name="onboarding_xiaomi_title">Usuários Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Vá para Informações do App -&gt; Outras Permissões -&gt; ative \'Exibir janelas pop-up enquanto estiver em segundo plano\' se as sobreposições não aparecerem.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Vá para Informações do App -&gt; Outras Permissões -&gt; ative \'Exibir janelas pop-up enquanto estiver em segundo plano\' se as sobreposições não aparecerem.</string>
     <string name="btn_back">VOLTAR</string>
     <string name="btn_next">PRÓXIMO</string>
     <string name="btn_get_started">COMEÇAR</string>

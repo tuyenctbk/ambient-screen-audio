@@ -45,8 +45,8 @@
     <string name="onboarding_permission_desc">AetherScreen a besoin des autorisations de superposition pour afficher la couche noire sur les autres applications actives.</string>
     <string name="onboarding_permission_granted">Autorisation accordée !</string>
     <string name="onboarding_grant_permission">Accorder l\'autorisation de superposition</string>
-    <string name="onboarding_xiaomi_title">Utilisateurs de Xiaomi / Redmi / MIUI :</string>
-    <string name="onboarding_xiaomi_desc">Allez dans Infos sur l\'application -> Autres autorisations -> activez \'Afficher des fenêtres contextuelles en arrière-plan\' si les superpositions ne s\'affichent pas.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Allez dans Infos sur l\'application -> Autres autorisations -> activez \'Afficher des fenêtres contextuelles en arrière-plan\' si les superpositions ne s\'affichent pas.</string>
     <string name="btn_back">RETOUR</string>
     <string name="btn_next">SUIVANT</string>
     <string name="btn_get_started">COMMENCER</string>

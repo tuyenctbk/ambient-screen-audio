@@ -45,8 +45,8 @@
     <string name="onboarding_permission_desc">AetherScreen necesita permisos de superposición de pantalla para mostrar la capa negra sobre otras aplicaciones activas.</string>
     <string name="onboarding_permission_granted">¡Permiso otorgado!</string>
     <string name="onboarding_grant_permission">Otorgar permiso de superposición</string>
-    <string name="onboarding_xiaomi_title">Usuarios de Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Vaya a Información de la aplicación -> Otros permisos -> active \'Mostrar ventanas emergentes mientras se ejecuta en segundo plano\' si no se muestran las superposiciones.</string>
+    <string name="onboarding_device_specific_title">Nota para usuarios de %1$s:</string>
+    <string name="onboarding_device_specific_desc">Vaya a Información de la aplicación -> Otros permisos -> active \'Mostrar ventanas emergentes mientras se ejecuta en segundo plano\' si no se muestran las superposiciones.</string>
     <string name="btn_back">ATRÁS</string>
     <string name="btn_next">SIGUIENTE</string>
     <string name="btn_get_started">EMPEZAR</string>

@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreenは、他のアプリの上に黒いレイヤーを表示するために、他のアプリの上に重ねて表示する権限が必要です。</string>
     <string name="onboarding_permission_granted">権限が許可されました！</string>
     <string name="onboarding_grant_permission">権限を許可する</string>
-    <string name="onboarding_xiaomi_title">Xiaomi / Redmi / MIUI ユーザーの方へ:</string>
-    <string name="onboarding_xiaomi_desc">オーバーレイが表示されない場合は、アプリ情報 -&gt; その他の権限 -&gt; \'バックグラウンド実行中にポップアップウィンドウを表示\' を有効にしてください。</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">オーバーレイが表示されない場合は、アプリ情報 -&gt; その他の権限 -&gt; \'バックグラウンド実行中にポップアップウィンドウを表示\' を有効にしてください。</string>
     <string name="btn_back">戻る</string>
     <string name="btn_next">次へ</string>
     <string name="btn_get_started">はじめる</string>

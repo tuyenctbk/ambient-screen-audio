@@ -15,6 +15,9 @@ class TtsManager(context: Context) : TextToSpeech.OnInitListener {
             if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
                 Log.e("TTS", "Language not supported")
             } else {
+                // Ethereal/Whisper effect: Lower pitch and slower rate
+                tts?.setPitch(0.7f)
+                tts?.setSpeechRate(0.85f)
                 isReady = true
             }
         } else {

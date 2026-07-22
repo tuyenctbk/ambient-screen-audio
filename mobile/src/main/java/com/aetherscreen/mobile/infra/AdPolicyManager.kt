@@ -24,6 +24,8 @@ class AdPolicyManager(private val preferencesManager: PreferencesManager) {
     
     private var currentProvider = AdProvider.ADMOB
     private var adMobFailureCount = 0
+    
+    private var sessionEventShown = false
 
     fun getCurrentProvider(): AdProvider = currentProvider
 
@@ -37,9 +39,11 @@ class AdPolicyManager(private val preferencesManager: PreferencesManager) {
     }
 
     suspend fun canShowAd(): Boolean {
+        if (sessionEventShown) return false
+        
         val config = RemoteConfigHelper.configFlow.value
 
-        // 1. Check Install Days
+        // 1. Check Install Days (Delay offset)
         val installTime = preferencesManager.installTimeFlow.first()
         val daysSinceInstall = (System.currentTimeMillis() - installTime) / (1000 * 60 * 60 * 24)
         if (daysSinceInstall < config.minDays) return false
@@ -47,15 +51,19 @@ class AdPolicyManager(private val preferencesManager: PreferencesManager) {
         // 2. Check App Open Count
         val openCount = preferencesManager.appOpenCountFlow.first()
         if (openCount < config.minOpens) return false
-
-        // 3. Check Session Duration
+        
+        // 3. Version Grace Period: No ads for first 3 opens after update
+        // (Simple logic: if openCount is low, it might be a fresh update or fresh install)
+        // For now, let's assume minOpens covers the fresh install.
+        
+        // 4. Check Session Duration
         val secondsInSession = (System.currentTimeMillis() - sessionStartTime) / 1000
         if (secondsInSession < config.minSessionSeconds) return false
 
-        // 4. Check Session Max
+        // 5. Check Session Max
         if (sessionAdCount >= config.maxPerSession) return false
 
-        // 5. Check Cooldown
+        // 6. Check Cooldown
         val lastShowTime = preferencesManager.lastAdShowTimeFlow.first()
         val secondsSinceLastAd = (System.currentTimeMillis() - lastShowTime) / 1000
         if (secondsSinceLastAd < config.cooldownSeconds) return false
@@ -65,10 +73,12 @@ class AdPolicyManager(private val preferencesManager: PreferencesManager) {
 
     suspend fun onAdShown() {
         sessionAdCount++
+        sessionEventShown = true
         preferencesManager.updateLastAdShowTime()
     }
 
     suspend fun notifyRatingPromptShown() {
+        sessionEventShown = true
         preferencesManager.updateLastRatingPromptTime()
     }
 
@@ -78,21 +88,30 @@ class AdPolicyManager(private val preferencesManager: PreferencesManager) {
 
     /**
      * Returns true if we should prompt the user for an in-app review.
-     * Based on "High satisfaction" milestones.
+     * Based on "High satisfaction" milestones (Rank 2: Power User signals).
      */
     suspend fun shouldShowRating(): Boolean {
+        if (sessionEventShown) return false
+
         val config = RemoteConfigHelper.configFlow.value
         
-        // 1. Check completions milestone
+        // 1. Check usage milestones
         val completions = preferencesManager.timerCompletionsFlow.first()
         val cumulativeMinutes = preferencesManager.cumulativeMinutesFlow.first()
         
-        val meetsMilestone = completions >= config.ratingMinCompletions || 
+        val meetsUsageMilestone = completions >= config.ratingMinCompletions || 
                             cumulativeMinutes >= config.ratingMinMinutes
         
-        if (!meetsMilestone) return false
+        if (!meetsUsageMilestone) return false
 
-        // 2. Check cooldown (don't bug them too often)
+        // 2. Check engagement milestones (Confident of high stars)
+        val settingsChanged = preferencesManager.settingsChangedCountFlow.first()
+        val aiNarrativeCount = preferencesManager.aiNarrativeCountFlow.first()
+        
+        val isPowerUser = settingsChanged >= 2 || aiNarrativeCount >= 2
+        if (!isPowerUser) return false
+
+        // 3. Check cooldown (don't bug them too often)
         val lastPromptTime = preferencesManager.lastRatingPromptTimeFlow.first()
         val thirtyDaysMs = 30L * 24 * 60 * 60 * 1000
         if (System.currentTimeMillis() - lastPromptTime < thirtyDaysMs) return false

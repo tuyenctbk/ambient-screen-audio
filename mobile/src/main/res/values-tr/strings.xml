@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen, diğer aktif uygulamaların üzerinde siyah katmanı göstermek için üstte görüntüleme iznine ihtiyaç duyar.</string>
     <string name="onboarding_permission_granted">İzin Verildi!</string>
     <string name="onboarding_grant_permission">Üstte Görüntüleme İzni Ver</string>
-    <string name="onboarding_xiaomi_title">Xiaomi / Redmi / MIUI Kullanıcıları:</string>
-    <string name="onboarding_xiaomi_desc">Katmanlar görünmüyorsa Uygulama Bilgisi -&gt; Diğer İzinler -&gt; \'Arka planda çalışırken açılır pencereleri görüntüle\' seçeneğini etkinleştirin.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Katmanlar görünmüyorsa Uygulama Bilgisi -&gt; Diğer İzinler -&gt; \'Arka planda çalışırken açılır pencereleri görüntüle\' seçeneğini etkinleştirin.</string>
     <string name="btn_back">GERİ</string>
     <string name="btn_next">İLERİ</string>
     <string name="btn_get_started">BAŞLA</string>

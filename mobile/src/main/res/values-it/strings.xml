@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen richiede i permessi di overlay per mostrare il livello nero sopra altre applicazioni attive.</string>
     <string name="onboarding_permission_granted">Permesso concesso!</string>
     <string name="onboarding_grant_permission">Concedi permesso overlay</string>
-    <string name="onboarding_xiaomi_title">Utenti Xiaomi / Redmi / MIUI:</string>
-    <string name="onboarding_xiaomi_desc">Vai in Info app -> Altri permessi -> abilita \'Mostra finestre pop-up durante l\'esecuzione in background\' se l\'overlay non appare.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">Vai in Info app -> Altri permessi -> abilita \'Mostra finestre pop-up durante l\'esecuzione in background\' se l\'overlay non appare.</string>
     <string name="btn_back">INDIETRO</string>
     <string name="btn_next">AVANTI</string>
     <string name="btn_get_started">INIZIA</string>

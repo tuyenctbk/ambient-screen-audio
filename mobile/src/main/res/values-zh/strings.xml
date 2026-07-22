@@ -45,8 +45,8 @@
     <string name="onboarding_permission_desc">AetherScreen 需要显示悬浮窗（在其他应用上层绘制）权限，以在其他处于活动状态的应用程序上显示黑屏层。</string>
     <string name="onboarding_permission_granted">已授予权限！</string>
     <string name="onboarding_grant_permission">授予悬浮窗权限</string>
-    <string name="onboarding_xiaomi_title">小米/红米/MIUI 用户提示：</string>
-    <string name="onboarding_xiaomi_desc">如果黑屏未生效，请前往 应用信息 -> 其他权限 -> 启用 \'后台弹出界面\'。</string>
+    <string name="onboarding_device_specific_title">%1$s 用户提示：</string>
+    <string name="onboarding_device_specific_desc">如果黑屏未生效，请前往 应用信息 -> 其他权限 -> 启用 \'后台弹出界面\'。</string>
     <string name="btn_back">返回</string>
     <string name="btn_next">下一步</string>
     <string name="btn_get_started">开始使用</string>

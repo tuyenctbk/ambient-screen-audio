@@ -43,8 +43,8 @@
     <string name="onboarding_permission_desc">AetherScreen은 다른 활성 앱 위에 검은색 레이어를 표시하기 위해 다른 앱 위에 표시 권한이 필요합니다.</string>
     <string name="onboarding_permission_granted">권한이 허용되었습니다!</string>
     <string name="onboarding_grant_permission">오버레이 권한 허용</string>
-    <string name="onboarding_xiaomi_title">Xiaomi / Redmi / MIUI 사용자:</string>
-    <string name="onboarding_xiaomi_desc">오버레이가 표시되지 않는 경우 앱 정보 -&gt; 기타 권한 -&gt; \'백그라운드에서 실행 중일 때 팝업 창 표시\'를 활성화하세요.</string>
+    <string name="onboarding_device_specific_title">%1$s Devices Tip:</string>
+    <string name="onboarding_device_specific_desc">오버레이가 표시되지 않는 경우 앱 정보 -&gt; 기타 권한 -&gt; \'백그라운드에서 실행 중일 때 팝업 창 표시\'를 활성화하세요.</string>
     <string name="btn_back">뒤로</string>
     <string name="btn_next">다음</string>
     <string name="btn_get_started">시작하기</string>
