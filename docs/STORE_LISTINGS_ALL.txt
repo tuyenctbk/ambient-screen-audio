@@ -1,0 +1,316 @@
+
+========================================
+LOCALE: ar
+========================================
+[SHORT]
+احمِ شاشات OLED ونم بشكل أفضل مع ميزات التعتيم والصوت المدعومة بالذكاء الاصطناعي.
+
+[FULL]
+AetherScreen هو رفيقك المثالي لحماية شاشة OLED وتحسين النوم. حافظ على مصفوفة عرض جهازك ووفر البطارية مع الاستمرار في تشغيل الصوت الخلفي المفضل لديك أو فيديوهات YouTube أو مشغلات الموسيقى.
+
+الميزات الرئيسية:
+- وضع التعتيم التام: أوقف تشغيل البكسلات تمامًا على شاشات OLED لمنع الاحتراق وتوفير الطاقة.
+- رفيق النوم بالذكاء الاصطناعي: روايات نوم توليدية مدعومة بـ Gemini 1.5 Flash لمساعدتك على الاسترخاء.
+- تعتيم ذكي: مستويات تعتيم ذكية تتكيف بناءً على ما تستمع إليه.
+- تميمة تفاعلية: تعرف على Aether، حارسك السماوي الذي يهمس بقصص مهدئة أثناء نومك.
+- قفل اللمس: منع اللمسات العرضية أثناء وجود هاتفك في جيبك أو وجهه لأسفل.
+- مؤقت النوم: إيقاف التشغيل تلقائيًا وإغلاق الطبقة المتراكبة بعد مدة محددة.
+- جاهز للعالمية: تجربة معربة بالكامل في 15 لغة.
+
+استمتع بليلة هادئة مع AetherScreen — حيث تستريح شاشتك، وتستمر الموسيقى.
+
+
+========================================
+LOCALE: de-DE
+========================================
+[SHORT]
+OLED-Schutz & besserer Schlaf mit KI-gesteuertem Blackout und Audio.
+
+[FULL]
+AetherScreen ist Ihr ultimativer Begleiter für den Schutz von OLED-Bildschirmen und die Schlafoptimierung. Schonen Sie die Display-Matrix Ihres Geräts und sparen Sie Akku, während Ihr bevorzugtes Hintergrund-Audio, YouTube-Videos oder Musikplayer weiterlaufen.
+
+Hauptmerkmale:
+- Blackout-Modus: Schalten Sie Pixel auf OLED-Bildschirmen vollständig aus, um Einbrennen zu verhindern und Energie zu sparen.
+- KI-Schlafbegleiter: Generative Schlaferzählungen, unterstützt von Gemini 1.5 Flash, um Ihnen beim Einschlafen zu helfen.
+- Intelligentes Dimmen: Kontextabhängige Dimmstufen, die sich an das anpassen, was Sie gerade hören.
+- Interaktives Maskottchen: Treffen Sie Aether, Ihren himmlischen Beschützer, der Ihnen beim Einschlafen beruhigende Geschichten zuflüstert.
+- Berührungssperre: Verhindert versehentliche Berührungen, während sich Ihr Telefon in der Tasche befindet oder mit dem Display nach unten liegt.
+- Schlaf-Timer: Pausiert automatisch die Wiedergabe und schließt das Overlay nach einer festgelegten Dauer.
+- Global bereit: Vollständig lokalisiertes Erlebnis in 15 Sprachen.
+
+Erleben Sie eine friedliche Nacht mit AetherScreen – wo Ihr Bildschirm ruht, aber die Musik weiterlebt.
+
+
+========================================
+LOCALE: en-US
+========================================
+[SHORT]
+Protect OLED screens & sleep better with AI-powered blackout and audio.
+
+[FULL]
+AetherScreen is your ultimate companion for OLED screen protection and sleep optimization. Preserve your device's display matrix and save battery while keeping your favorite background audio, YouTube videos, or music players running.
+
+Key Features:
+- Blackout Mode: Fully turn off pixels on OLED screens to prevent burn-in and save energy.
+- AI Sleep Companion: Generative sleep narratives powered by Gemini 1.5 Flash to help you drift off.
+- Smart Dimming: Context-aware dimming levels that adjust based on what you are listening to.
+- Interactive Mascot: Meet Aether, your celestial guardian who whispers calming stories as you sleep.
+- Touch Lock: Prevent accidental touches while your phone is in your pocket or face down.
+- Sleep Timer: Automatically pause playback and dismiss the overlay after a set duration.
+- Global Ready: Fully localized experience in 15 languages.
+
+Experience a peaceful night with AetherScreen—where your screen rests, but the music lives on.
+
+
+========================================
+LOCALE: es-ES
+========================================
+[SHORT]
+Protege pantallas OLED y duerme mejor con apagado y audio asistido por IA.
+
+[FULL]
+AetherScreen es tu compañero ideal para la protección de pantallas OLED y la optimización del sueño. Preserva la matriz de pantalla de tu dispositivo y ahorra batería mientras mantienes tu audio de fondo, videos de YouTube o reproductores de música favoritos en funcionamiento.
+
+Características principales:
+- Modo Blackout: Apaga completamente los píxeles en pantallas OLED para evitar el desgaste y ahorrar energía.
+- Compañero de sueño con IA: Narrativas de sueño generativas impulsadas por Gemini 1.5 Flash para ayudarte a conciliar el sueño.
+- Atenuación inteligente: Niveles de atenuación conscientes del contexto que se ajustan según lo que estés escuchando.
+- Mascota interactiva: Conoce a Aether, tu guardián celestial que susurra historias relajantes mientras duermes.
+- Bloqueo táctil: Evita toques accidentales mientras tu teléfono está en tu bolsillo o boca abajo.
+- Temporizador de apagado: Pausa automáticamente la reproducción y descarta la superposición después de una duración establecida.
+- Listo para el mundo: Experiencia totalmente localizada en 15 idiomas.
+
+Vive una noche tranquila con AetherScreen—donde tu pantalla descansa, pero la música sigue viva.
+
+
+========================================
+LOCALE: fr-FR
+========================================
+[SHORT]
+Protégez les écrans OLED et dormez mieux grâce à l'audio et au blackout par IA.
+
+[FULL]
+AetherScreen est votre compagnon ultime pour la protection des écrans OLED et l'optimisation du sommeil. Préservez la matrice d'affichage de votre appareil et économisez de la batterie tout en laissant tourner vos contenus audio en arrière-plan, vos vidéos YouTube ou vos lecteurs de musique préférés.
+
+Caractéristiques principales :
+- Mode Blackout : éteignez complètement les pixels sur les écrans OLED pour éviter le marquage et économiser de l'énergie.
+- Compagnon de sommeil IA : récits de sommeil génératifs propulsés par Gemini 1.5 Flash pour vous aider à vous endormir.
+- Gradation intelligente : niveaux de luminosité adaptés au contexte qui s'ajustent en fonction de ce que vous écoutez.
+- Mascotte interactive : rencontrez Aether, votre gardien céleste qui murmure des histoires apaisantes pendant votre sommeil.
+- Verrouillage tactile : évitez les pressions accidentelles lorsque votre téléphone est dans votre poche ou face contre table.
+- Minuteur de mise en veille : mettez automatiquement la lecture en pause et fermez la superposition après une durée définie.
+- Prêt pour le monde : expérience entièrement localisée en 15 langues.
+
+Passez une nuit paisible avec AetherScreen — là où votre écran se repose, mais où la musique continue.
+
+
+========================================
+LOCALE: hi-IN
+========================================
+[SHORT]
+OLED स्क्रीन सुरक्षित रखें और AI-संचालित ब्लैकआउट और ऑडियो के साथ बेहतर सोएं।
+
+[FULL]
+एथरस्क्रीन (AetherScreen) OLED स्क्रीन सुरक्षा और नींद के अनुकूलन के लिए आपका अंतिम साथी है। अपने पसंदीदा बैकग्राउंड ऑडियो, यूट्यूब वीडियो या म्यूजिक प्लेयर को चालू रखते हुए अपने डिवाइस के डिस्प्ले मैट्रिक्स को सुरक्षित रखें और बैटरी बचाएं।
+
+मुख्य विशेषताएं:
+- ब्लैकआउट मोड: बर्न-इन को रोकने और ऊर्जा बचाने के लिए OLED स्क्रीन पर पिक्सेल को पूरी तरह से बंद करें।
+- AI स्लीप साथी: आपको सोने में मदद करने के लिए जेमिनी 1.5 फ्लैश द्वारा संचालित स्लीप कहानियां।
+- स्मार्ट डिमिंग: संदर्भ-जागरूक डिमिंग स्तर जो आपके सुनने के आधार पर समायोजित होते हैं।
+- इंटरएक्टिव शुभंकर: एथर से मिलें, आपका दिव्य रक्षक जो आपके सोते समय शांत करने वाली कहानियां सुनाता है।
+- टच लॉक: जब आपका फोन आपकी जेब में हो या उल्टा रखा हो, तो आकस्मिक स्पर्श को रोकें।
+- स्लीप टाइमर: एक निर्धारित अवधि के बाद प्लेबैक को स्वचालित रूप से रोकें और ओवरले को हटा दें।
+- वैश्विक स्तर पर तैयार: 15 भाषाओं में पूरी तरह से स्थानीयकृत अनुभव।
+
+एथरस्क्रीन के साथ एक शांतिपूर्ण रात का अनुभव करें - जहां आपकी स्क्रीन आराम करती है, लेकिन संगीत जीवित रहता है।
+
+
+========================================
+LOCALE: id
+========================================
+[SHORT]
+Lindungi layar OLED & tidur lebih nyenyak dengan fitur blackout dan audio bertenaga AI.
+
+[FULL]
+AetherScreen adalah pendamping utama Anda untuk perlindungan layar OLED dan optimalisasi tidur. Jaga matriks tampilan perangkat Anda dan hemat baterai sambil tetap menjalankan audio latar belakang, video YouTube, atau pemutar musik favorit Anda.
+
+Fitur Utama:
+- Mode Blackout: Matikan piksel sepenuhnya pada layar OLED untuk mencegah burn-in dan menghemat energi.
+- Pendamping Tidur AI: Narasi tidur generatif yang didukung oleh Gemini 1.5 Flash untuk membantu Anda terlelap.
+- Peredupan Cerdas: Tingkat peredupan sadar konteks yang menyesuaikan berdasarkan apa yang sedang Anda dengarkan.
+- Maskot Interaktif: Kenali Aether, pelindung surgawi Anda yang membisikkan cerita menenangkan saat Anda tidur.
+- Kunci Sentuh: Cegah sentuhan tidak sengaja saat ponsel berada di saku atau menghadap ke bawah.
+- Timer Tidur: Jeda pemutaran secara otomatis dan tutup hamparan setelah durasi yang ditentukan.
+- Siap Global: Pengalaman yang sepenuhnya terlokalisasi dalam 15 bahasa.
+
+Rasakan malam yang damai dengan AetherScreen—di mana layar Anda beristirahat, namun musik tetap hidup.
+
+
+========================================
+LOCALE: it-IT
+========================================
+[SHORT]
+Proteggi schermi OLED e dormi meglio con audio e oscuramento gestiti da IA.
+
+[FULL]
+AetherScreen è il tuo compagno definitivo per la protezione degli schermi OLED e l'ottimizzazione del sonno. Preserva la matrice del display del tuo dispositivo e risparmia batteria mantenendo attivi i tuoi audio in background, video di YouTube o lettori musicali preferiti.
+
+Caratteristiche principali:
+- Modalità Blackout: spegni completamente i pixel sugli schermi OLED per prevenire il burn-in e risparmiare energia.
+- Compagno del sonno IA: narrazioni del sonno generative alimentate da Gemini 1.5 Flash per aiutarti ad addormentarti.
+- Dimmerazione intelligente: livelli di luminosité adattivi che si regolano in base a ciò che stai ascoltando.
+- Mascotte interattiva: incontra Aether, il tuo guardiano celeste che sussurra storie rilassanti mentre dormi.
+- Blocco tocco: previene tocchi accidentali mentre il telefono è in tasca o a faccia in giù.
+- Timer di sospensione: mette automaticamente in pausa la riproduzione e chiude l'overlay dopo una durata prestabilita.
+- Pronto per il mondo: esperienza completamente localizzata in 15 lingue.
+
+Vivi una notte serena con AetherScreen: dove il tuo schermo riposa, ma la musica continua.
+
+
+========================================
+LOCALE: ja-JP
+========================================
+[SHORT]
+OLED保護＆AI睡眠ナレーションで心地よい眠りを。ブラックアウト機能搭載。
+
+[FULL]
+AetherScreenは、OLED（有機EL）画面の保護と睡眠の質を向上させるための究極のパートナーです。お気に入りのBGMやYouTube、音楽プレイヤーを再生したまま、画面をブラックアウトさせて焼き付きを防ぎ、バッテリーを節約します。
+
+主な機能：
+- ブラックアウトモード：OLED画面のピクセルを完全にオフにし、焼き付き防止と省エネを実現。
+- AI睡眠コンパニオン：Gemini 1.5 Flashによる生成AIナレーションが、あなたの心地よい入眠をサポート。
+- スマート減光：再生中のコンテンツに合わせて、環境に応じた最適な明るさに自動調整。
+- インタラクティブなマスコット：眠りにつく間、穏やかな物語をささやく天体の守護者「エーテル」が登場。
+- タッチロック：ポケットの中や画面を伏せている時の誤操作を防止。
+- スリープタイマー：設定した時間に再生を自動停止し、オーバーレイを解除。
+- グローバル対応：15言語に完全対応したローカライズ体験。
+
+AetherScreenで、穏やかな夜を。画面は休み、音楽は続く。
+
+
+========================================
+LOCALE: ko-KR
+========================================
+[SHORT]
+OLED 화면 보호 및 AI 절전 나레이션과 오디오로 더 나은 수면을 취하세요.
+
+[FULL]
+AetherScreen은 OLED 화면 보호와 수면 최적화를 위한 궁극의 동반자입니다. 좋아하는 배경 오디오, YouTube 비디오 또는 음악 플레이어를 계속 실행하면서 장치의 디스플레이 매트릭스를 보존하고 배터리를 절약하십시오.
+
+핵심 기능:
+- 블랙아웃 모드: OLED 화면의 픽셀을 완전히 꺼서 번인 현상을 방지하고 에너지를 절약합니다.
+- AI 수면 동반자: 수면을 돕는 Gemini 1.5 Flash 기반의 생성형 수면 나레이션.
+- 스마트 밝기 조절: 듣고 있는 내용에 따라 조정되는 상황 인지형 밝기 조절.
+- 인터랙티브 마스코트: 잠자는 동안 차분한 이야기를 속삭이는 천상의 수호자 Aether를 만나보세요.
+- 터치 잠금: 휴대전화가 주머니에 있거나 뒤집혀 있을 때 실수로 터치되는 것을 방지합니다.
+- 취침 예약 타이머: 설정된 시간이 지나면 자동으로 재생을 일시 중지하고 오버레이를 해제합니다.
+- 글로벌 지원: 15개 언어로 제공되는 완전한 현지화 경험.
+
+AetherScreen과 함께 평온한 밤을 경험하세요—화면은 쉬고 있지만 음악은 계속됩니다.
+
+
+========================================
+LOCALE: pt-BR
+========================================
+[SHORT]
+Proteja telas OLED e durma melhor com apagão e áudio assistido por IA.
+
+[FULL]
+AetherScreen é o seu companheiro definitivo para proteção de telas OLED e otimização do sono. Preserve a matriz de exibição do seu dispositivo e economize bateria enquanto mantém seus áudios de fundo, vídeos do YouTube ou players de música favoritos funcionando.
+
+Recursos principais:
+- Modo Blackout: Desligue completamente os pixels em telas OLED para evitar o burn-in e economizar energia.
+- Companheiro de Sono IA: Narrativas de sono generativas alimentadas pelo Gemini 1.5 Flash para ajudá-lo a adormecer.
+- Escurecimento Inteligente: Níveis de escurecimento sensíveis ao contexto que se ajustam com base no que você está ouvindo.
+- Mascote Interativo: Conheça o Aether, seu guardião celestial que sussurra histórias calmantes enquanto você dorme.
+- Bloqueio de Toque: Evite toques acidentais enquanto seu telefone estiver no bolso ou virado para baixo.
+- Timer de Sono: Pausa automaticamente a reprodução e descarta a sobreposição após uma duração definida.
+- Pronto para o Mundo: Experiência totalmente localizada em 15 idiomas.
+
+Viva uma noite tranquila com AetherScreen—onde sua tela descansa, mas a música segue viva.
+
+
+========================================
+LOCALE: ru-RU
+========================================
+[SHORT]
+Защита OLED-экранов и улучшение сна с помощью ИИ-затемнения и аудио.
+
+[FULL]
+AetherScreen — ваш незаменимый помощник для защиты OLED-экранов и оптимизации сна. Сохраняйте матрицу дисплея вашего устройства и экономьте заряд батареи, продолжая слушать фоновое аудио, видео на YouTube или музыку.
+
+Основные характеристики:
+- Режим Blackout: полное отключение пикселей на OLED-экранах для предотвращения выгорания и экономии энергии.
+- ИИ-помощник для сна: генеративные истории для сна на базе Gemini 1.5 Flash, которые помогут вам уснуть.
+- Умное затемнение: адаптивные уровни яркости, которые подстраиваются под то, что вы слушаете.
+- Интерактивный талисман: познакомьтесь с Эфиром, вашим небесным стражем, который шепчет успокаивающие истории, пока вы спите.
+- Блокировка касаний: предотвращение случайных нажатий, когда телефон в кармане или лежит экраном вниз.
+- Таймер сна: автоматическая пауза воспроизведения и закрытие оверлея через заданное время.
+- Глобальная поддержка: полная локализация на 15 языках.
+
+Испытайте спокойную ночь с AetherScreen — там, где ваш экран отдыхает, а музыка продолжает жить.
+
+
+========================================
+LOCALE: tr-TR
+========================================
+[SHORT]
+OLED ekranları koruyun ve AI destekli karartma ve sesle daha iyi uyuyun.
+
+[FULL]
+AetherScreen, OLED ekran koruması ve uyku optimizasyonu için nihai yardımcınızdır. En sevdiğiniz arka plan seslerini, YouTube videolarını veya müzik çalarları çalışır durumda tutarken cihazınızın ekran matrisini koruyun ve pil tasarrufu yapın.
+
+Temel Özellikler:
+- Karartma Modu: Yanmayı önlemek ve enerji tasarrufu yapmak için OLED ekranlardaki pikselleri tamamen kapatın.
+- AI Uyku Yardımcısı: Uykuya dalmanıza yardımcı olmak için Gemini 1.5 Flash tarafından desteklenen üretken uyku anlatıları.
+- Akıllı Karartma: Dinlediğiniz içeriğe göre ayarlanan içeriğe duyarlı karartma seviyeleri.
+- Etkileşimli Maskot: Siz uyurken sakinleştirici hikayeler fısıldayan göksel koruyucunuz Aether ile tanışın.
+- Dokunmatik Kilidi: Telefonunuz cebinizdeyken veya yüz üstü dururken yanlışlıkla dokunmaları önleyin.
+- Uyku Zamanlayıcısı: Belirli bir süreden sonra oynatmayı otomatik olarak durdurun ve katmanı kapatın.
+- Küresel Hazır: 15 dilde tamamen yerelleştirilmiş deneyim.
+
+AetherScreen ile huzurlu bir gece geçirin; ekranınız dinlensin ama müzik devam etsin.
+
+
+========================================
+LOCALE: vi
+========================================
+[SHORT]
+Bảo vệ màn hình OLED & ngủ ngon hơn với tính năng tắt màn hình bằng IA.
+
+[FULL]
+AetherScreen là người bạn đồng hành tối ưu để bảo vệ màn hình OLED và tối ưu hóa giấc ngủ. Bảo vệ ma trận hiển thị của thiết bị và tiết kiệm pin trong khi vẫn giữ các nội dung âm thanh nền, video YouTube hoặc trình phát nhạc yêu thích của bạn hoạt động.
+
+Các tính năng chính:
+- Chế độ Blackout: Tắt hoàn toàn các điểm ảnh trên màn hình OLED để ngăn bóng mờ và tiết kiệm năng lượng.
+- Bạn đồng hành giấc ngủ AI: Các câu chuyện kể giấc ngủ được tạo bởi Gemini 1.5 Flash giúp bạn dễ dàng chìm vào giấc ngủ.
+- Làm mờ thông minh: Mức độ làm mờ thích ứng theo ngữ cảnh dựa trên nội dung bạn đang nghe.
+- Linh vật tương tác: Gặp gỡ Aether, người bảo vệ thiên hà của bạn, người thì thầm những câu chuyện bình yên khi bạn ngủ.
+- Khóa cảm ứng: Ngăn chặn các chạm vô ý khi điện thoại trong túi hoặc úp máy.
+- Hẹn giờ tắt: Tự động tạm dừng phát nhạc và đóng lớp phủ sau một khoảng thời gian nhất định.
+- Sẵn sàng toàn cầu: Trải nghiệm được bản địa hóa hoàn toàn trong 15 ngôn ngữ.
+
+Trải nghiệm một đêm yên bình với AetherScreen—nơi màn hình của bạn nghỉ ngơi, nhưng âm nhạc vẫn tiếp tục.
+
+
+========================================
+LOCALE: zh-CN
+========================================
+[SHORT]
+保护 OLED 屏幕，通过 AI 辅助黑屏和音频享受更好睡眠。
+
+[FULL]
+AetherScreen 是您保护 OLED 屏幕和优化睡眠的终极伴侣。在保持您喜爱的后台音频、YouTube 视频或音乐播放器运行的同时，保护设备的显示矩阵并节省电量。
+
+核心功能：
+- 黑屏模式：完全关闭 OLED 屏幕上的像素，防止烧屏并节省能量。
+- AI 睡眠伙伴：由 Gemini 1.5 Flash 提供支持的生成式睡眠叙述，助您入眠。
+- 智能调光：根据您正在听的内容自动调整的环境感应调光等级。
+- 互动吉祥物：遇见 Aether，您的天体守护者，在您入睡时低语平静的故事。
+- 触摸锁定：当手机放在口袋或面朝下时，防止意外触摸。
+- 睡眠定时器：在设定的时长后自动暂停播放并关闭遮罩。
+- 全球支持：提供 15 种语言的完整本地化体验。
+
+与 AetherScreen 一起体验宁静的夜晚——屏幕在休息，但音乐仍在继续。
+
+

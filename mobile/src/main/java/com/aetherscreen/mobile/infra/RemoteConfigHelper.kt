@@ -26,6 +26,7 @@ object RemoteConfigHelper {
     private const val KEY_CRITICAL_VERSION = "critical_version"
     private const val KEY_RATING_MIN_COMPLETIONS = "rating_min_completions"
     private const val KEY_RATING_MIN_MINUTES = "rating_min_minutes"
+    private const val KEY_GEMINI_API_KEY = "gemini_api_key"
 
     private val _isReadyFlow = MutableStateFlow(false)
     val isReadyFlow: StateFlow<Boolean> = _isReadyFlow.asStateFlow()
@@ -66,7 +67,8 @@ object RemoteConfigHelper {
                 KEY_LATEST_VERSION to defaults.latestVersion,
                 KEY_CRITICAL_VERSION to defaults.criticalVersion,
                 KEY_RATING_MIN_COMPLETIONS to defaults.ratingMinCompletions.toLong(),
-                KEY_RATING_MIN_MINUTES to defaults.ratingMinMinutes.toLong()
+                KEY_RATING_MIN_MINUTES to defaults.ratingMinMinutes.toLong(),
+                KEY_GEMINI_API_KEY to defaults.geminiApiKey
             )
             remoteConfig.setDefaultsAsync(defaultMap)
 
@@ -83,7 +85,8 @@ object RemoteConfigHelper {
                             latestVersion = remoteConfig.getString(KEY_LATEST_VERSION),
                             criticalVersion = remoteConfig.getString(KEY_CRITICAL_VERSION),
                             ratingMinCompletions = remoteConfig.getLong(KEY_RATING_MIN_COMPLETIONS).toInt(),
-                            ratingMinMinutes = remoteConfig.getLong(KEY_RATING_MIN_MINUTES).toInt()
+                            ratingMinMinutes = remoteConfig.getLong(KEY_RATING_MIN_MINUTES).toInt(),
+                            geminiApiKey = remoteConfig.getString(KEY_GEMINI_API_KEY)
                         )
                         _configFlow.value = newValues
                         

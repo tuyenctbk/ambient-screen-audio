@@ -538,11 +538,13 @@ class OverlayService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
     }
 
     private fun removeMascotOverlay() {
-        mascotOverlayView?.let {
-            try {
-                windowManager.removeView(it)
-            } catch (e: Exception) {
-                e.printStackTrace()
+        mascotOverlayView?.let { view ->
+            if (view.isAttachedToWindow) {
+                try {
+                    windowManager.removeView(view)
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
             }
         }
         mascotOverlayView = null
@@ -711,6 +713,7 @@ class OverlayService : Service(), ViewModelStoreOwner, SavedStateRegistryOwner {
         super.onDestroy()
         isRunning = false
         removeOverlay()
+        removeMascotOverlay()
         cancelCountdown()
         sensorController?.stopListening()
         timerJob?.cancel()

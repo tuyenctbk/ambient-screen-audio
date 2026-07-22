@@ -10,16 +10,22 @@ import kotlinx.coroutines.withContext
 
 object GeminiHelper {
     private const val TAG = "GeminiHelper"
-    // API Key provided by user
-    private val API_KEY = com.aetherscreen.mobile.BuildConfig.GEMINI_API_KEY
 
-    private val generativeModel = GenerativeModel(
-        modelName = "gemini-1.5-flash",
-        apiKey = API_KEY
-    )
+    private fun getGenerativeModel(): GenerativeModel {
+        val remoteKey = RemoteConfigHelper.configFlow.value.geminiApiKey
+        val fallbackKey = com.aetherscreen.mobile.BuildConfig.GEMINI_API_KEY
+        
+        val key = if (remoteKey.isNotEmpty()) remoteKey else fallbackKey
+        
+        return GenerativeModel(
+            modelName = "gemini-1.5-flash",
+            apiKey = key
+        )
+    }
 
     suspend fun generateSleepNarrative(mediaTitle: String): AiSleepNarrative = withContext(Dispatchers.IO) {
         try {
+            val model = getGenerativeModel()
             val prompt = """
                 You are Aether, a gentle cosmic spirit who guards mobile screens.
                 The user is about to sleep while listening to '$mediaTitle'. 
@@ -29,7 +35,7 @@ object GeminiHelper {
                 Return the response in JSON format: {"narrative": "...", "intensity": 0.9, "state": "SLEEPY"}
             """.trimIndent()
 
-            val response = generativeModel.generateContent(prompt)
+            val response = model.generateContent(prompt)
             val text = response.text ?: throw Exception("Empty response from AI")
             
             // Robust JSON parsing

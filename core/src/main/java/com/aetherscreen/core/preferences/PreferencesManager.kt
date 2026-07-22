@@ -36,6 +36,7 @@ class PreferencesManager(private val context: Context) {
         private val KEY_RC_COOLDOWN_SECONDS = intPreferencesKey("rc_cooldown_seconds")
         private val KEY_RC_MAX_PER_SESSION = intPreferencesKey("rc_max_per_session")
         private val KEY_RC_LATEST_VERSION = stringPreferencesKey("rc_latest_version")
+        private val KEY_RC_GEMINI_API_KEY = stringPreferencesKey("rc_gemini_api_key")
 
         // Offline Analytics Buffer
         private val KEY_PENDING_ANALYTICS_EVENTS = stringSetPreferencesKey("pending_analytics_events")
@@ -175,6 +176,7 @@ class PreferencesManager(private val context: Context) {
             prefs[KEY_RC_COOLDOWN_SECONDS] = values.cooldownSeconds
             prefs[KEY_RC_MAX_PER_SESSION] = values.maxPerSession
             prefs[KEY_RC_LATEST_VERSION] = values.latestVersion
+            prefs[KEY_RC_GEMINI_API_KEY] = values.geminiApiKey
         }
     }
 
@@ -185,7 +187,8 @@ class PreferencesManager(private val context: Context) {
             minSessionSeconds = prefs[KEY_RC_MIN_SESSION_SECONDS] ?: 30,
             cooldownSeconds = prefs[KEY_RC_COOLDOWN_SECONDS] ?: 300,
             maxPerSession = prefs[KEY_RC_MAX_PER_SESSION] ?: 3,
-            latestVersion = prefs[KEY_RC_LATEST_VERSION] ?: "1.2.0"
+            latestVersion = prefs[KEY_RC_LATEST_VERSION] ?: "1.2.0",
+            geminiApiKey = prefs[KEY_RC_GEMINI_API_KEY] ?: ""
         )
     }
 

@@ -12,5 +12,6 @@ data class RemoteConfigValues(
     val latestVersion: String = "1.2.0",
     val criticalVersion: String = "1.0.0",
     val ratingMinCompletions: Int = 3,
-    val ratingMinMinutes: Int = 60
+    val ratingMinMinutes: Int = 60,
+    val geminiApiKey: String = ""
 )
