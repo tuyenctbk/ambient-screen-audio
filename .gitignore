@@ -15,4 +15,5 @@ build/
 .cxx
 local.properties
 *.jks
+*.artifact.md
 service-account.json

@@ -48,4 +48,16 @@
     <string name="btn_back">INDIETRO</string>
     <string name="btn_next">AVANTI</string>
     <string name="btn_get_started">INIZIA</string>
+    <string name="dim_armed_toast">In attesa dell\'inizio della musica per oscurare…</string>
+    <string name="countdown_title">Conto alla rovescia oscuramento</string>
+    <string name="countdown_desc">Secondi da attendere dopo il rilevamento della riproduzione prima dell\'inizio dell\'oscuramento.</string>
+    <string name="countdown_text">Oscuramento tra %1$d&#8230;</string>
+    <string name="countdown_subtext">(Tocca per oscurare ora)</string>
+    <string name="btn_dismiss">Ignora</string>
+    <string name="critical_update_title">Aggiornamento obbligatorio richiesto</string>
+    <string name="critical_update_desc">È richiesto un aggiornamento critico (Versione %1$s) per continuare a utilizzare AetherScreen. Aggiorna ora per evitare interruzioni del servizio.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

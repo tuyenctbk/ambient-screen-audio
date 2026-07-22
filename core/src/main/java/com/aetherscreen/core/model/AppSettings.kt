@@ -11,5 +11,6 @@ data class AppSettings(
     val bedsideClockEnabled: Boolean = false, // Floating dim clock on blackout screen
     val targetApps: Set<String> = emptySet(), // List of package names that trigger custom rules
     val onboardingCompleted: Boolean = false,
-    val countdownSeconds: Int = 15           // Countdown before auto-dimming starts
+    val countdownSeconds: Int = 15,          // Countdown before auto-dimming starts
+    val aiNarrativesEnabled: Boolean = false // Rank 2: AI Sleep Companion Narratives
 )

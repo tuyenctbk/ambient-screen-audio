@@ -48,4 +48,16 @@
     <string name="btn_back">뒤로</string>
     <string name="btn_next">다음</string>
     <string name="btn_get_started">시작하기</string>
+    <string name="dim_armed_toast">밝기 조절을 시작하기 위해 음악 재생을 기다리는 중…</string>
+    <string name="countdown_title">자동 밝기 조절 카운트다운</string>
+    <string name="countdown_desc">재생이 감지된 후 밝기 조절이 시작되기 전까지 대기할 초 단위 시간.</string>
+    <string name="countdown_text">%1$d초 후 화면이 어두워집니다…</string>
+    <string name="countdown_subtext">(지금 바로 어둡게 하려면 탭)</string>
+    <string name="btn_dismiss">닫기</string>
+    <string name="critical_update_title">필수 업데이트 필요</string>
+    <string name="critical_update_desc">AetherScreen을 계속 사용하려면 중요한 업데이트(버전 %1$s)가 필요합니다. 서비스 중단을 방지하려면 지금 업데이트하세요.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

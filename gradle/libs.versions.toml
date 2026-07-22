@@ -1,5 +1,5 @@
 [versions]
-agp = "9.2.1"
+agp = "9.3.0"
 coreKtx = "1.19.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -9,11 +9,12 @@ material = "1.14.0"
 lifecycleVersion = "2.10.0"
 kotlinVersion = "1.9.20"
 playReviewVersion = "2.0.2"
-kotlinCompose = "2.0.0"
+kotlinCompose = "2.2.10"
 firebaseVersion = "33.1.0"
 admobVersion = "23.0.0"
 googleServices = "4.4.2"
 gradlePlayPublisher = "3.12.2"
+generativeAi = "0.9.0"
 
 # Compose Versions
 composeBom = "2024.12.01"
@@ -77,6 +78,9 @@ firebase-remoteconfig = { group = "com.google.firebase", name = "firebase-config
 
 # AdMob
 google-admob = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "admobVersion" }
+
+# Gemini AI
+google-generativeai = { group = "com.google.ai.client.generativeai", name = "generativeai", version.ref = "generativeAi" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

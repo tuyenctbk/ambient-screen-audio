@@ -48,4 +48,16 @@
     <string name="btn_back">НАЗАД</string>
     <string name="btn_next">ДАЛЕЕ</string>
     <string name="btn_get_started">НАЧАТЬ</string>
+    <string name="dim_armed_toast">Ожидание начала воспроизведения музыки для затемнения…</string>
+    <string name="countdown_title">Обратный отсчет до затемнения</string>
+    <string name="countdown_desc">Секунды ожидания после обнаружения воспроизведения до начала затемнения.</string>
+    <string name="countdown_text">Затемнение через %1$d&#8230;</string>
+    <string name="countdown_subtext">(Нажмите, чтобы затемнить сейчас)</string>
+    <string name="btn_dismiss">Пропустить</string>
+    <string name="critical_update_title">Требуется обязательное обновление</string>
+    <string name="critical_update_desc">Для продолжения использования AetherScreen требуется критическое обновление (версия %1$s). Пожалуйста, обновите приложение сейчас, чтобы избежать перебоев в обслуживании.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

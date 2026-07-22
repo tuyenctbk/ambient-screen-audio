@@ -64,4 +64,11 @@
     <string name="countdown_desc">Secondes à attendre après la détection de la lecture avant que l\'assombrissement ne commence.</string>
     <string name="countdown_text">Assombrissement dans %1$d&#8230;</string>
     <string name="countdown_subtext">(Appuyez pour assombrir maintenant)</string>
+    <string name="btn_dismiss">Ignorer</string>
+    <string name="critical_update_title">Mise à jour obligatoire requise</string>
+    <string name="critical_update_desc">Une mise à jour critique (Version %1$s) est requise pour continuer à utiliser AetherScreen. Veuillez mettre à jour maintenant pour éviter toute interruption de service.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

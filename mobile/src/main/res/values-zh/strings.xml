@@ -59,4 +59,16 @@
     <string name="app_picker_desc">我们将打开该应用，并在音频开始播放后自动使屏幕变暗。</string>
     <string name="app_picker_empty">未找到应用。请先在下方选择目标媒体应用。</string>
     <string name="app_launch_failed">无法打开该应用。</string>
+    <string name="dim_armed_toast">正在等待音乐播放以开启暗化…</string>
+    <string name="countdown_title">自动暗化倒计时</string>
+    <string name="countdown_desc">检测到播放后，暗化开始前的等待秒数。</string>
+    <string name="countdown_text">%1$d 秒后暗化…</string>
+    <string name="countdown_subtext">(点击立即暗化)</string>
+    <string name="btn_dismiss">忽略</string>
+    <string name="critical_update_title">必须进行更新</string>
+    <string name="critical_update_desc">需要进行关键更新（版本 %1$s）才能继续使用 AetherScreen。请立即更新以避免服务中断。</string>
+    <string name="smart_ai_title">智能 AI 功能</string>
+    <string name="ai_narratives_title">AI 睡眠叙述</string>
+    <string name="ai_narratives_desc">在暗化开始时生成感应上下文的舒缓私语。由 Google Gemini 提供支持。</string>
+    <string name="ai_disclaimer">需要互联网连接。高质量的叙述可能需要几秒钟加载。</string>
 </resources>

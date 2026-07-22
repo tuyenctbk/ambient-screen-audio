@@ -48,4 +48,16 @@
     <string name="btn_back">戻る</string>
     <string name="btn_next">次へ</string>
     <string name="btn_get_started">はじめる</string>
+    <string name="dim_armed_toast">減光を開始するために音楽の再生を待機しています…</string>
+    <string name="countdown_title">自動減光カウントダウン</string>
+    <string name="countdown_desc">再生を検出してから減光を開始するまでの待機秒数。</string>
+    <string name="countdown_text">%1$d秒後に減光します…</string>
+    <string name="countdown_subtext">(今すぐ減光するにはタップ)</string>
+    <string name="btn_dismiss">閉じる</string>
+    <string name="critical_update_title">必須アップデートのお知らせ</string>
+    <string name="critical_update_desc">AetherScreenを引き続き使用するには、重要なアップデート（バージョン %1$s）が必要です。サービスの中断を避けるため、今すぐアップデートしてください。</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

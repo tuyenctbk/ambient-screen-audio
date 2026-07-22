@@ -64,4 +64,13 @@
     <string name="countdown_desc">Seconds to wait after playback detected before dimming starts.</string>
     <string name="countdown_text">Dimming in %1$d&#8230;</string>
     <string name="countdown_subtext">(Tap to dim now)</string>
+    <string name="btn_dismiss">Dismiss</string>
+    <string name="critical_update_title">Mandatory Update Required</string>
+    <string name="critical_update_desc">A critical update (Version %1$s) is required to continue using AetherScreen. Please update now to avoid service interruption.</string>
+
+    <!-- AI Features (Rank 2) -->
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

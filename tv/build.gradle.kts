@@ -12,9 +12,9 @@ android {
     defaultConfig {
         applicationId = "com.aetherscreen"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1072
-        versionName = "1.2.3"
+        targetSdk = 36
+        versionCode = 1082
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

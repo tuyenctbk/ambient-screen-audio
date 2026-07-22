@@ -48,4 +48,16 @@
     <string name="btn_back">पीछे</string>
     <string name="btn_next">आगे</string>
     <string name="btn_get_started">शुरू करें</string>
+    <string name="dim_armed_toast">डिमिंग शुरू करने के लिए संगीत के शुरू होने की प्रतीक्षा की जा रही है…</string>
+    <string name="countdown_title">ऑटो-डिम उलटी गिनती</string>
+    <string name="countdown_desc">प्लेबैक का पता चलने के बाद डिमिंग शुरू होने से पहले प्रतीक्षा करने के लिए सेकंड।</string>
+    <string name="countdown_text">%1$d में डिमिंग शुरू होगी…</string>
+    <string name="countdown_subtext">(अभी डिम करने के लिए टैप करें)</string>
+    <string name="btn_dismiss">खारिज करें</string>
+    <string name="critical_update_title">अनिवार्य अपडेट आवश्यक</string>
+    <string name="critical_update_desc">एथरस्क्रीन का उपयोग जारी रखने के लिए एक महत्वपूर्ण अपडेट (वर्जन %1$s) आवश्यक है। सेवा में रुकावट से बचने के लिए कृपया अभी अपडेट करें।</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

@@ -48,4 +48,16 @@
     <string name="btn_back">GERİ</string>
     <string name="btn_next">İLERİ</string>
     <string name="btn_get_started">BAŞLA</string>
+    <string name="dim_armed_toast">Karartma için müzik çalınması bekleniyor…</string>
+    <string name="countdown_title">Otomatik Karartma Geri Sayımı</string>
+    <string name="countdown_desc">Oynatma algılandıktan sonra karartma başlamadan önce beklenecek saniye.</string>
+    <string name="countdown_text">%1$d içinde karartılıyor&#8230;</string>
+    <string name="countdown_subtext">(Şimdi karartmak için dokunun)</string>
+    <string name="btn_dismiss">Yoksay</string>
+    <string name="critical_update_title">Zorunlu Güncelleme Gerekli</string>
+    <string name="critical_update_desc">AetherScreen\'i kullanmaya devam etmek için kritik bir güncelleme (Sürüm %1$s) gereklidir. Hizmet kesintisini önlemek için lütfen şimdi güncelleyin.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

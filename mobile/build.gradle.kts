@@ -5,6 +5,14 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
 }
 
+val localProperties = java.util.Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+val geminiApiKey = localProperties.getProperty("gemini.api.key") ?: ""
+
 android {
     namespace = "com.aetherscreen.mobile"
     compileSdk = 37
@@ -12,11 +20,12 @@ android {
     defaultConfig {
         applicationId = "com.aetherscreen"
         minSdk = 24
-        targetSdk = 35
-        versionCode = 1071
-        versionName = "1.2.3"
+        targetSdk = 36
+        versionCode = 1081
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -46,6 +55,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
     composeOptions {
@@ -90,6 +100,9 @@ dependencies {
 
     // AdMob
     implementation(libs.google.admob)
+
+    // Gemini AI
+    implementation(libs.google.generativeai)
 
     // Play In-App Review
     implementation(libs.play.review)

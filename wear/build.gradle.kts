@@ -10,9 +10,9 @@ android {
     defaultConfig {
         applicationId = "com.aetherscreen"
         minSdk = 30 // Wear OS 3.0+
-        targetSdk = 35
-        versionCode = 1073
-        versionName = "1.2.3"
+        targetSdk = 36
+        versionCode = 1083
+        versionName = "1.3.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

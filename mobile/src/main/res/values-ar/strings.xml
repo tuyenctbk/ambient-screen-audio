@@ -48,4 +48,16 @@
     <string name="btn_back">رجوع</string>
     <string name="btn_next">التالي</string>
     <string name="btn_get_started">ابدأ الآن</string>
+    <string name="dim_armed_toast">في انتظار بدء تشغيل الموسيقى للتعتيم&#8230;</string>
+    <string name="countdown_title">العد التنازلي للتعتيم التلقائي</string>
+    <string name="countdown_desc">الثواني التي يجب انتظارها بعد اكتشاف التشغيل قبل بدء التعتيم.</string>
+    <string name="countdown_text">التعتيم خلال %1$d...</string>
+    <string name="countdown_subtext">(انقر للتعتيم الآن)</string>
+    <string name="btn_dismiss">تجاهل</string>
+    <string name="critical_update_title">تحديث إلزامي مطلوب</string>
+    <string name="critical_update_desc">مطلوب تحديث مهم (الإصدار %1$s) لمواصلة استخدام AetherScreen. يرجى التحديث الآن لتجنب انقطاع الخدمة.</string>
+    <string name="smart_ai_title">Smart AI Features</string>
+    <string name="ai_narratives_title">AI Sleep Narratives</string>
+    <string name="ai_narratives_desc">Generates a context-aware calming whisper when dimming starts. Powered by Google Gemini.</string>
+    <string name="ai_disclaimer">Requires internet connection. High-quality narratives may take a few seconds to load.</string>
 </resources>

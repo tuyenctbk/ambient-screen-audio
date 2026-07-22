@@ -64,4 +64,11 @@
     <string name="countdown_desc">Segundos a esperar después de detectar la reproducción antes de que comience la atenuación.</string>
     <string name="countdown_text">Atenuando en %1$d&#8230;</string>
     <string name="countdown_subtext">(Toca para atenuar ahora)</string>
+    <string name="btn_dismiss">Descartar</string>
+    <string name="critical_update_title">Actualización obligatoria requerida</string>
+    <string name="critical_update_desc">Se requiere una actualización crítica (Versión %1$s) para continuar usando AetherScreen. Actualice ahora para evitar interrupciones en el servicio.</string>
+    <string name="smart_ai_title">Funciones de IA inteligentes</string>
+    <string name="ai_narratives_title">Narrativas de sueño con IA</string>
+    <string name="ai_narratives_desc">Genera un susurro relajante consciente del contexto cuando comienza la atenuación. Desarrollado por Google Gemini.</string>
+    <string name="ai_disclaimer">Requiere conexión a internet. Las narrativas de alta calidad pueden tardar unos segundos en cargarse.</string>
 </resources>

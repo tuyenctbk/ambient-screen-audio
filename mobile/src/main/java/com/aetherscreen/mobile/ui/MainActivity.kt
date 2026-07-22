@@ -2,14 +2,15 @@ package com.aetherscreen.mobile.ui
 
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -55,6 +56,8 @@ import androidx.compose.ui.res.stringResource
 import com.aetherscreen.mobile.service.OverlayService
 import com.aetherscreen.mobile.infra.RemoteConfigHelper
 import com.aetherscreen.mobile.infra.AdPolicyManager
+import com.aetherscreen.mobile.infra.UpdatePriority
+import com.aetherscreen.mobile.infra.AnalyticsBufferManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -120,10 +123,16 @@ class AetherViewModel(context: Context) : ViewModel() {
     fun updateOnboardingCompleted(scope: kotlinx.coroutines.CoroutineScope, completed: Boolean) {
         scope.launch { preferencesManager.updateOnboardingCompleted(completed) }
     }
+
+    fun updateAiNarrativesEnabled(scope: kotlinx.coroutines.CoroutineScope, enabled: Boolean) {
+        scope.launch { preferencesManager.updateAiNarrativesEnabled(enabled) }
+    }
 }
 
 // --- ACTIVITY ---
 class MainActivity : ComponentActivity() {
+
+    private lateinit var analyticsBufferManager: AnalyticsBufferManager
 
     companion object {
         private var hasIncrementedCount = false
@@ -131,11 +140,17 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
+        analyticsBufferManager = AnalyticsBufferManager(this)
+        analyticsBufferManager.flushBuffer()
 
         // Initialize AdMob safely
         try {
-            MobileAds.initialize(this) {}
+            MobileAds.initialize(this) {
+                analyticsBufferManager.logEvent("admob_initialized")
+            }
         } catch (e: Exception) {
+            analyticsBufferManager.logEvent("admob_init_failed")
             e.printStackTrace()
         }
 
@@ -143,6 +158,7 @@ class MainActivity : ComponentActivity() {
         try {
             Firebase.initialize(this)
             RemoteConfigHelper.initialize(this)
+            analyticsBufferManager.logEvent("firebase_initialized")
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -151,6 +167,7 @@ class MainActivity : ComponentActivity() {
         if (!hasIncrementedCount) {
             lifecycleScope.launch {
                 preferencesManager.incrementAppOpenCount()
+                analyticsBufferManager.logEvent("app_open")
             }
             hasIncrementedCount = true
         }
@@ -161,7 +178,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = Color(0xFF0F1016) // Premium Deep Indigo-Black background
                 ) {
-                    MainScreen()
+                    MainScreen(analyticsBufferManager)
                 }
             }
         }
@@ -188,7 +205,7 @@ data class AppInfoItem(val name: String, val packageName: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen() {
+fun MainScreen(analyticsBufferManager: AnalyticsBufferManager) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     
@@ -216,14 +233,46 @@ fun MainScreen() {
 
     var hasOverlayPermission by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     val isServiceRunning by OverlayService.isRunningFlow.collectAsState()
+    
+    // Notification permission launcher
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { isGranted ->
+            if (!isGranted) {
+                android.widget.Toast.makeText(context, "Notifications are required to manage the overlay service.", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    )
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     var installedApps by remember { mutableStateOf<List<AppInfoItem>>(emptyList()) }
     var updateAvailableVersion by remember { mutableStateOf<String?>(null) }
+    var updatePriority by remember { mutableStateOf(UpdatePriority.NONE) }
     var showAppPicker by remember { mutableStateOf(false) }
 
     val adPolicyManager = remember { AdPolicyManager(PreferencesManager(context)) }
 
     // Interstitial Ad Management for natural transition point (ending a dim/blackout session)
     var lastServiceState by remember { mutableStateOf(isServiceRunning) }
+
+    // Check for Rating/Review suggestion
+    LaunchedEffect(isServiceRunning) {
+        if (!isServiceRunning && lastServiceState) {
+            // Just finished a session
+            if (adPolicyManager.shouldShowRating()) {
+                triggerInAppReview(context)
+                adPolicyManager.notifyRatingPromptShown()
+            }
+        }
+    }
+
     var mInterstitialAd by remember { mutableStateOf<InterstitialAd?>(null) }
 
     fun loadInterstitial() {
@@ -256,6 +305,7 @@ fun MainScreen() {
             val activity = context as? android.app.Activity
             if (activity != null && mInterstitialAd != null && isActivityResumed) {
                 if (adPolicyManager.canShowAd()) {
+                    analyticsBufferManager.logEvent("ad_requested", Bundle().apply { putString("provider", adPolicyManager.getCurrentProvider().name) })
                     mInterstitialAd?.show(activity)
                     adPolicyManager.onAdShown()
                     mInterstitialAd = null // Force reload
@@ -292,8 +342,13 @@ fun MainScreen() {
         launch {
             RemoteConfigHelper.isReadyFlow.collect { ready ->
                 if (ready) {
-                    checkForUpdates(context) { version ->
-                        updateAvailableVersion = version
+                    val currentVersion = try {
+                        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
+                    } catch (e: Exception) { "1.0.0" }
+                    
+                    updatePriority = adPolicyManager.getUpdatePriority(currentVersion)
+                    if (updatePriority != UpdatePriority.NONE) {
+                        updateAvailableVersion = RemoteConfigHelper.getLatestVersion()
                     }
                 }
             }
@@ -360,7 +415,7 @@ fun MainScreen() {
         }
 
         // Update Alert Banner
-        updateAvailableVersion?.let { version ->
+        if (updatePriority == UpdatePriority.LOW && updateAvailableVersion != null) {
             item {
                 Card(
                     modifier = Modifier
@@ -383,21 +438,50 @@ fun MainScreen() {
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = stringResource(R.string.new_update_desc, version),
+                                text = stringResource(R.string.new_update_desc, updateAvailableVersion!!),
                                 fontSize = 12.sp,
                                 color = Color.White
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        Button(
-                            onClick = { openPlayStore(context) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E5FF)),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(stringResource(R.string.update), color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Row {
+                            TextButton(onClick = {
+                                scope.launch {
+                                    adPolicyManager.notifyUpdateDismissed(updateAvailableVersion!!)
+                                    updatePriority = UpdatePriority.NONE
+                                }
+                            }) {
+                                Text(stringResource(R.string.btn_dismiss), color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Button(
+                                onClick = { openPlayStore(context) },
+                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00E5FF)),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(stringResource(R.string.update), color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
+            }
+        }
+        
+        // Critical Update Dialog
+        if (updatePriority == UpdatePriority.HIGH && updateAvailableVersion != null) {
+            item {
+                AlertDialog(
+                    onDismissRequest = { }, // Force update
+                    confirmButton = {
+                        Button(onClick = { openPlayStore(context) }) {
+                            Text(stringResource(R.string.update))
+                        }
+                    },
+                    title = { Text(stringResource(R.string.critical_update_title)) },
+                    text = { Text(stringResource(R.string.critical_update_desc, updateAvailableVersion!!)) },
+                    containerColor = Color(0xFF1E1F29),
+                    titleContentColor = Color.White,
+                    textContentColor = Color.LightGray
+                )
             }
         }
 
@@ -752,6 +836,42 @@ fun MainScreen() {
             }
         }
 
+        // SMART AI FEATURES (Rank 2)
+        item {
+            CardSection(title = stringResource(R.string.smart_ai_title), icon = Icons.Default.Face) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(stringResource(R.string.ai_narratives_title), color = Color.White)
+                            Text(
+                                text = stringResource(R.string.ai_narratives_desc),
+                                fontSize = 11.sp,
+                                color = Color.Gray
+                            )
+                        }
+                        Switch(
+                            checked = settings.aiNarrativesEnabled,
+                            onCheckedChange = { viewModel.updateAiNarrativesEnabled(scope, it) }
+                        )
+                    }
+                    
+                    Spacer(modifier = Modifier.height(12.dp))
+                    
+                    // Disclaimer about API/Internet
+                    Text(
+                        text = stringResource(R.string.ai_disclaimer),
+                        fontSize = 10.sp,
+                        color = Color(0xFF8B5CF6).copy(alpha = 0.7f),
+                        lineHeight = 14.sp
+                    )
+                }
+            }
+        }
+
         // SUPPORT & RATING CARD
         item {
             CardSection(title = stringResource(R.string.support_feedback_title), icon = Icons.Default.Star) {
@@ -1030,40 +1150,6 @@ private fun openPlayStore(context: Context) {
         }
         context.startActivity(intent)
     }
-}
-
-fun checkForUpdates(context: Context, onUpdateRequired: (String) -> Unit) {
-    try {
-        val latestVersion = RemoteConfigHelper.getLatestVersion()
-        val currentVersion = try {
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-        } catch (e: Exception) {
-            "1.0.0"
-        }
-
-        if (isVersionNewer(latestVersion, currentVersion)) {
-            onUpdateRequired(latestVersion)
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-    }
-}
-
-/**
- * Simple helper to compare semantic versions (e.g., "1.2.10" vs "1.2.2")
- */
-private fun isVersionNewer(latest: String, current: String): Boolean {
-    val latestParts = latest.split(".").mapNotNull { it.toIntOrNull() }
-    val currentParts = current.split(".").mapNotNull { it.toIntOrNull() }
-    
-    val maxLength = maxOf(latestParts.size, currentParts.size)
-    for (i in 0 until maxLength) {
-        val l = latestParts.getOrElse(i) { 0 }
-        val c = currentParts.getOrElse(i) { 0 }
-        if (l > c) return true
-        if (l < c) return false
-    }
-    return false
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -1475,4 +1561,3 @@ fun PermissionSlide(
         }
     }
 }
-

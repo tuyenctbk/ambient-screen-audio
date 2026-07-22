@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import com.aetherscreen.core.model.AppSettings
+import com.aetherscreen.core.model.RemoteConfigValues
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -27,6 +28,24 @@ class PreferencesManager(private val context: Context) {
         private val KEY_INSTALL_TIME = longPreferencesKey("install_time")
         private val KEY_APP_OPEN_COUNT = intPreferencesKey("app_open_count")
         private val KEY_LAST_AD_SHOW_TIME = longPreferencesKey("last_ad_show_time")
+
+        // Remote Config Cache (LKG Strategy)
+        private val KEY_RC_MIN_DAYS = intPreferencesKey("rc_min_days")
+        private val KEY_RC_MIN_OPENS = intPreferencesKey("rc_min_opens")
+        private val KEY_RC_MIN_SESSION_SECONDS = intPreferencesKey("rc_min_session_seconds")
+        private val KEY_RC_COOLDOWN_SECONDS = intPreferencesKey("rc_cooldown_seconds")
+        private val KEY_RC_MAX_PER_SESSION = intPreferencesKey("rc_max_per_session")
+        private val KEY_RC_LATEST_VERSION = stringPreferencesKey("rc_latest_version")
+
+        // Offline Analytics Buffer
+        private val KEY_PENDING_ANALYTICS_EVENTS = stringSetPreferencesKey("pending_analytics_events")
+
+        // Usage Tracking for Engagement
+        private val KEY_TIMER_COMPLETIONS = intPreferencesKey("timer_completions")
+        private val KEY_CUMULATIVE_MINUTES = intPreferencesKey("cumulative_minutes")
+        private val KEY_LAST_RATING_PROMPT_TIME = longPreferencesKey("last_rating_prompt_time")
+        private val KEY_LAST_UPDATE_DISMISSED_VERSION = stringPreferencesKey("last_update_dismissed_version")
+        private val KEY_AI_NARRATIVES_ENABLED = booleanPreferencesKey("ai_narratives_enabled")
     }
 
     val settingsFlow: Flow<AppSettings> = context.dataStore.data
@@ -42,7 +61,8 @@ class PreferencesManager(private val context: Context) {
                 bedsideClockEnabled = preferences[KEY_BEDSIDE_CLOCK_ENABLED] ?: false,
                 targetApps = preferences[KEY_TARGET_APPS] ?: emptySet(),
                 onboardingCompleted = preferences[KEY_ONBOARDING_COMPLETED] ?: false,
-                countdownSeconds = preferences[KEY_COUNTDOWN_SECONDS] ?: 15
+                countdownSeconds = preferences[KEY_COUNTDOWN_SECONDS] ?: 15,
+                aiNarrativesEnabled = preferences[KEY_AI_NARRATIVES_ENABLED] ?: false
             )
         }
 
@@ -120,6 +140,12 @@ class PreferencesManager(private val context: Context) {
         }
     }
 
+    suspend fun updateAiNarrativesEnabled(enabled: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[KEY_AI_NARRATIVES_ENABLED] = enabled
+        }
+    }
+
     suspend fun incrementAppOpenCount() {
         context.dataStore.edit { preferences ->
             val current = preferences[KEY_APP_OPEN_COUNT] ?: 0
@@ -136,7 +162,81 @@ class PreferencesManager(private val context: Context) {
         }
     }
 
+    // --- Remote Config Caching ---
+    suspend fun saveRemoteConfig(values: RemoteConfigValues) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_RC_MIN_DAYS] = values.minDays
+            prefs[KEY_RC_MIN_OPENS] = values.minOpens
+            prefs[KEY_RC_MIN_SESSION_SECONDS] = values.minSessionSeconds
+            prefs[KEY_RC_COOLDOWN_SECONDS] = values.cooldownSeconds
+            prefs[KEY_RC_MAX_PER_SESSION] = values.maxPerSession
+            prefs[KEY_RC_LATEST_VERSION] = values.latestVersion
+        }
+    }
+
+    val rcCacheFlow: Flow<RemoteConfigValues> = context.dataStore.data.map { prefs ->
+        RemoteConfigValues(
+            minDays = prefs[KEY_RC_MIN_DAYS] ?: 7,
+            minOpens = prefs[KEY_RC_MIN_OPENS] ?: 20,
+            minSessionSeconds = prefs[KEY_RC_MIN_SESSION_SECONDS] ?: 30,
+            cooldownSeconds = prefs[KEY_RC_COOLDOWN_SECONDS] ?: 300,
+            maxPerSession = prefs[KEY_RC_MAX_PER_SESSION] ?: 3,
+            latestVersion = prefs[KEY_RC_LATEST_VERSION] ?: "1.2.0"
+        )
+    }
+
+    // --- Analytics Buffering ---
+    suspend fun queueAnalyticsEvent(eventJson: String) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_PENDING_ANALYTICS_EVENTS] ?: emptySet()
+            prefs[KEY_PENDING_ANALYTICS_EVENTS] = current + eventJson
+        }
+    }
+
+    suspend fun clearAnalyticsEvents(events: Set<String>) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_PENDING_ANALYTICS_EVENTS] ?: emptySet()
+            prefs[KEY_PENDING_ANALYTICS_EVENTS] = current - events
+        }
+    }
+
+    val pendingAnalyticsEventsFlow: Flow<Set<String>> = context.dataStore.data.map { 
+        it[KEY_PENDING_ANALYTICS_EVENTS] ?: emptySet() 
+    }
+
     val installTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_INSTALL_TIME] ?: 0L }
     val appOpenCountFlow: Flow<Int> = context.dataStore.data.map { it[KEY_APP_OPEN_COUNT] ?: 0 }
     val lastAdShowTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_LAST_AD_SHOW_TIME] ?: 0L }
+
+    // --- Engagement Tracking ---
+    suspend fun incrementTimerCompletions() {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_TIMER_COMPLETIONS] ?: 0
+            prefs[KEY_TIMER_COMPLETIONS] = current + 1
+        }
+    }
+
+    suspend fun addUsageMinutes(minutes: Int) {
+        context.dataStore.edit { prefs ->
+            val current = prefs[KEY_CUMULATIVE_MINUTES] ?: 0
+            prefs[KEY_CUMULATIVE_MINUTES] = current + minutes
+        }
+    }
+
+    suspend fun updateLastRatingPromptTime() {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_LAST_RATING_PROMPT_TIME] = System.currentTimeMillis()
+        }
+    }
+
+    suspend fun setLastUpdateDismissedVersion(version: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_LAST_UPDATE_DISMISSED_VERSION] = version
+        }
+    }
+
+    val timerCompletionsFlow: Flow<Int> = context.dataStore.data.map { it[KEY_TIMER_COMPLETIONS] ?: 0 }
+    val cumulativeMinutesFlow: Flow<Int> = context.dataStore.data.map { it[KEY_CUMULATIVE_MINUTES] ?: 0 }
+    val lastRatingPromptTimeFlow: Flow<Long> = context.dataStore.data.map { it[KEY_LAST_RATING_PROMPT_TIME] ?: 0L }
+    val lastUpdateDismissedVersionFlow: Flow<String> = context.dataStore.data.map { it[KEY_LAST_UPDATE_DISMISSED_VERSION] ?: "" }
 }

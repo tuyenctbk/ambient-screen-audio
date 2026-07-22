@@ -27,6 +27,8 @@ import com.aetherscreen.core.model.AppSettings
 import com.aetherscreen.core.preferences.PreferencesManager
 import com.aetherscreen.core.util.MediaControlUtil
 import com.aetherscreen.mobile.sensor.SensorController
+import com.aetherscreen.mobile.infra.GeminiHelper
+import com.aetherscreen.mobile.infra.TtsManager
 import com.aetherscreen.mobile.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +55,7 @@ class OverlayService : Service() {
         const val ACTION_ENGAGE_NOW = "com.aetherscreen.action.ENGAGE_NOW"
         const val ACTION_STOP = "com.aetherscreen.action.STOP"
         const val ACTION_ADD_10_MIN = "com.aetherscreen.action.ADD_10_MIN"
+        const val ACTION_TOGGLE_AI = "com.aetherscreen.action.TOGGLE_AI"
 
         // How often to poll for active media playback while armed.
         private const val PLAYBACK_POLL_INTERVAL_MS = 700L
@@ -85,12 +88,16 @@ class OverlayService : Service() {
     
     private var countdownView: View? = null
     private var countdownJob: Job? = null
+    
+    private var usageTrackingJob: Job? = null
+    private var ttsManager: TtsManager? = null
 
     override fun onCreate() {
         super.onCreate()
         isRunning = true
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         preferencesManager = PreferencesManager(this)
+        ttsManager = TtsManager(this)
 
         createNotificationChannel()
 
@@ -135,6 +142,14 @@ class OverlayService : Service() {
             }
             ACTION_ADD_10_MIN -> {
                 addTime(10)
+            }
+            ACTION_TOGGLE_AI -> {
+                serviceScope.launch {
+                    val newVal = !currentSettings.aiNarrativesEnabled
+                    currentSettings = currentSettings.copy(aiNarrativesEnabled = newVal)
+                    preferencesManager.updateAiNarrativesEnabled(newVal)
+                    updateNotification()
+                }
             }
         }
         return START_NOT_STICKY
@@ -279,6 +294,22 @@ class OverlayService : Service() {
         isWaitingForPlayback = false
         if (isOverlayShowing) return
         showOverlay()
+        
+        // Rank 2: AI Sleep Companion
+        if (currentSettings.aiNarrativesEnabled) {
+            serviceScope.launch {
+                val narrative = GeminiHelper.generateSleepNarrative(targetPackage ?: "Ambient Music")
+                if (isActive) {
+                    ttsManager?.speak(narrative.narrative)
+                    // Optionally adjust dim level based on AI suggestion
+                    if (narrative.isSuccess) {
+                        currentSettings = currentSettings.copy(dimLevel = narrative.suggestedDimLevel)
+                        updateOverlayView()
+                    }
+                }
+            }
+        }
+
         if (currentSettings.sleepTimerMinutes > 0) {
             startTimer(currentSettings.sleepTimerMinutes * 60)
         }
@@ -324,6 +355,7 @@ class OverlayService : Service() {
             isOverlayShowing = true
             updateOverlayAlpha()
             broadcastStatusToWear(true)
+            startUsageTracking()
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -391,7 +423,23 @@ class OverlayService : Service() {
         }
         overlayView = null
         isOverlayShowing = false
+        stopUsageTracking()
         broadcastStatusToWear(false)
+    }
+
+    private fun startUsageTracking() {
+        usageTrackingJob?.cancel()
+        usageTrackingJob = serviceScope.launch {
+            while (isActive) {
+                delay(60000) // 1 minute
+                preferencesManager.addUsageMinutes(1)
+            }
+        }
+    }
+
+    private fun stopUsageTracking() {
+        usageTrackingJob?.cancel()
+        usageTrackingJob = null
     }
 
     private fun setupSensors(settings: AppSettings) {
@@ -430,6 +478,9 @@ class OverlayService : Service() {
                 remainingSeconds--
             }
             // Timer expired: Pause playback & dismiss
+            serviceScope.launch {
+                preferencesManager.incrementTimerCompletions()
+            }
             MediaControlUtil.pausePlayback(this@OverlayService)
             triggerVibration()
             stopSelf()
@@ -514,6 +565,13 @@ class OverlayService : Service() {
             builder.addAction(android.R.drawable.ic_input_add, "+10 Mins", addTimePendingIntent)
         }
 
+        val aiToggleIntent = Intent(this, OverlayService::class.java).apply { action = ACTION_TOGGLE_AI }
+        val aiTogglePendingIntent = PendingIntent.getService(
+            this, 4, aiToggleIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val aiIcon = if (currentSettings.aiNarrativesEnabled) android.R.drawable.ic_lock_silent_mode_off else android.R.drawable.ic_lock_silent_mode
+        builder.addAction(aiIcon, if (currentSettings.aiNarrativesEnabled) "AI: ON" else "AI: OFF", aiTogglePendingIntent)
+
         return builder.build()
     }
 
@@ -544,6 +602,7 @@ class OverlayService : Service() {
         sensorController?.stopListening()
         timerJob?.cancel()
         waitForPlaybackJob?.cancel()
+        ttsManager?.shutdown()
         serviceScope.cancel()
     }
 
