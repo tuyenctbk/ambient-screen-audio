@@ -1,4 +1,5 @@
 [versions]
+billingKtx = "7.1.1"
 playAppUpdate = "2.1.0"
 agp = "9.2.1"
 coreKtx = "1.19.0"
@@ -34,6 +35,7 @@ playServicesWearable = "20.0.1"
 dataStore = "1.0.0"
 
 [libraries]
+android-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billingKtx" }
 play-app-update = { group = "com.google.android.play", name = "app-update", version.ref = "playAppUpdate" }
 play-app-update-ktx = { group = "com.google.android.play", name = "app-update-ktx", version.ref = "playAppUpdate" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
