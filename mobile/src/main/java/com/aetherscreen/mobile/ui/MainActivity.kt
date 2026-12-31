@@ -1,5 +1,10 @@
 package com.aetherscreen.mobile.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import com.aetherscreen.mobile.ui.update.InAppUpdateController
+import com.aetherscreen.mobile.ui.update.InAppUpdateHost
+
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -161,6 +166,14 @@ class AetherViewModel(context: Context) : ViewModel() {
 
 // --- ACTIVITY ---
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private lateinit var analyticsBufferManager: AnalyticsBufferManager
 
@@ -171,6 +184,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         analyticsBufferManager = AnalyticsBufferManager(this)
         analyticsBufferManager.flushBuffer()
 
@@ -203,6 +220,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             AetherTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -211,7 +230,29 @@ class MainActivity : ComponentActivity() {
                     MainScreen(analyticsBufferManager)
                 }
             }
+        
+            }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
 

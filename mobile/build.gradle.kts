@@ -24,8 +24,8 @@ android {
         applicationId = "com.aetherscreen"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1081
-        versionName = "1.3.0"
+        versionCode = 1082
+        versionName = "1.3.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
@@ -77,6 +77,8 @@ play {
 }
 
 dependencies {
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
     implementation(project(":core"))
 
     implementation(libs.androidx.core.ktx)
