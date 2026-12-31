@@ -24,8 +24,8 @@ android {
         applicationId = "com.aetherscreen"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1083
-        versionName = "1.3.2"
+        versionCode = 1084
+        versionName = "1.3.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GEMINI_API_KEY", "\"$geminiApiKey\"")
